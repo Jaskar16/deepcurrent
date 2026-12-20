@@ -1,6 +1,8 @@
 // DeepCurrent moodul 3: small progressive enhancements. Every feature works without this file:
 // the menu links stay visible, the slider is a swipeable scroll-snap list, the gauge is a static scale.
 import { ZONES, depthPercent, zoneIndex } from './depth.js';
+import { initFilters } from './filters.js';
+import { initCarousel } from './carousel.js';
 
 const NBSP = '\u00A0';
 const formatDepth = (m) => String(Math.round(m)).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
@@ -106,7 +108,8 @@ function initSlider() {
 // besides one custom property and one text node).
 function initGauge() {
   const gauge = document.querySelector('.gauge');
-  if (!gauge) return;
+  // detail pages: the gauge is set at build time to the expedition's own depth; nothing to track
+  if (!gauge || gauge.hasAttribute('data-gauge-static')) return;
   const valueEl = gauge.querySelector('[data-gauge-value]');
   const zoneEls = [...gauge.querySelectorAll('.gauge__zone[data-zone]')];
   const sections = [...document.querySelectorAll('[data-depth-from]')];
@@ -152,3 +155,5 @@ initMenu();
 initHeroAlt();
 initSlider();
 initGauge();
+initFilters();
+initCarousel();

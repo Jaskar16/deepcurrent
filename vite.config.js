@@ -2,12 +2,12 @@
 // Header, footer and repeated blocks are Handlebars partials (src/partials), filled at build time
 // from src/data/expeditions.json, so the built HTML is plain static HTML (no runtime templating).
 import { resolve, dirname } from 'node:path';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { defineConfig } from 'vite';
 import handlebars from 'vite-plugin-handlebars';
 import { FontaineTransform } from 'fontaine';
-import { depthPercent, zoneOf, ZONES } from './src/js/depth.js';
+import { depthPercent, zoneOf, zoneIndex, ZONES } from './src/js/depth.js';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const readJson = (p) => JSON.parse(readFileSync(resolve(root, p), 'utf8'));
@@ -40,23 +40,86 @@ const SLIDE_TEXT = {
   'porcupine-suvatasandik': 'Lühike ja rahulik reis peaaegu viie kilomeetri sügavuse põhja kohale.',
 };
 
-const withView = (e) => ({
-  ...e,
-  depthText: num(e.sugavus_m),
-  priceText: num(e.hind_eur),
-  dateText: dateRange(e.algus, e.lopp),
-  depthPct: depthPercent(e.sugavus_m).toFixed(2),
-  zoneName: zoneOf(e.sugavus_m).name,
-  image: e.pildid[0],
-  slideText: SLIDE_TEXT[e.slug] ?? '',
-});
+// Filter keys (URL query values) for /ekspeditsioonid/. Ranges per copy-et.md section 2:
+// "kuni" includes the limit (<=), "üle 4 000" = > 4 000.
+const slugify = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const DEPTH_BANDS = [
+  { key: 'kuni-1000', label: `Kuni 1${NBSP}000 m`, test: (m) => m <= 1000 },
+  { key: '1000-4000', label: `1${NBSP}000–4${NBSP}000 m`, test: (m) => m > 1000 && m <= 4000 },
+  { key: 'ule-4000', label: `Üle 4${NBSP}000 m`, test: (m) => m > 4000 },
+];
+const DAY_BANDS = [
+  { key: 'kuni-10', label: 'Kuni 10 päeva', test: (d) => d <= 10 },
+  { key: '11-14', label: '11–14 päeva', test: (d) => d >= 11 && d <= 14 },
+  { key: '15-ja-rohkem', label: '15 päeva ja rohkem', test: (d) => d >= 15 },
+];
+const seatsText = (n) => (n === 0 ? 'Kohad on täis' : n === 1 ? '1 vaba koht' : `${n} vaba kohta`);
+
+const withView = (e) => {
+  const z = zoneOf(e.sugavus_m);
+  return {
+    ...e,
+    depthText: num(e.sugavus_m),
+    priceText: num(e.hind_eur),
+    dateText: dateRange(e.algus, e.lopp),
+    depthPct: depthPercent(e.sugavus_m).toFixed(2),
+    zoneName: z.name,
+    zoneLine: z.line,
+    zoneIdx: zoneIndex(e.sugavus_m),
+    image: e.pildid[0],
+    slideText: SLIDE_TEXT[e.slug] ?? '',
+    seatsText: seatsText(e.kohti_vabu),
+    full: e.kohti_vabu === 0,
+    catKey: slugify(e.kategooria),
+    oceanKey: slugify(e.ookean),
+    depthKey: DEPTH_BANDS.find((b) => b.test(e.sugavus_m)).key,
+    daysKey: DAY_BANDS.find((b) => b.test(e.kestus_paeva)).key,
+    images: e.pildid.map((name, i) => ({ name, n: i + 1, total: e.pildid.length, first: i === 0 })),
+    polar: e.kategooria === 'Polaarmeri',
+  };
+};
+
+const all = expeditions.map(withView).sort((a, b) => a.algus.localeCompare(b.algus));
+const countBy = (key, value) => all.filter((e) => e[key] === value).length;
+const unique = (arr) => [...new Set(arr)];
 
 const site = {
   featured: expeditions.filter((e) => e.featured).map(withView),
   popular: expeditions.filter((e) => e.popular).map(withView),
+  all,
+  total: all.length,
+  categories: unique(expeditions.map((e) => e.kategooria)).map((name) => ({ name, key: slugify(name) })),
+  oceans: unique(expeditions.map((e) => e.ookean)).map((name) => ({ name, key: slugify(name), count: countBy('ookean', name) }))
+    .sort((a, b) => b.count - a.count),
+  depthBands: DEPTH_BANDS.map((b) => ({ ...b, count: all.filter((e) => e.depthKey === b.key).length })),
+  dayBands: DAY_BANDS.map((b) => ({ ...b, count: all.filter((e) => e.daysKey === b.key).length })),
   zones: ZONES.map((z) => ({ ...z, fromText: num(z.from), pct: depthPercent(z.from).toFixed(2) })),
   popularCount: expeditions.filter((e) => e.popular).length,
 };
+
+// Detail pages: one HTML per slug, generated from src/pages/expedition.html at config load
+// (ekspeditsioonid/<slug>/index.html, git-ignored). The Handlebars context gives each one its expedition.
+const detailTemplate = readFileSync(resolve(root, 'src/pages/expedition.html'), 'utf8');
+const detailInputs = {};
+for (const e of all) {
+  const dir = resolve(root, 'ekspeditsioonid', e.slug);
+  mkdirSync(dir, { recursive: true });
+  const file = resolve(dir, 'index.html');
+  writeFileSync(file, `<!-- GENERATED from src/pages/expedition.html by vite.config.js. Do not edit. -->\n${detailTemplate}`);
+  detailInputs[`exp-${e.slug}`] = file;
+}
+
+// "Vaata ka": the next three expeditions by date after this one (wrapping); each category has only one.
+function related(e) {
+  const i = all.findIndex((x) => x.slug === e.slug);
+  return [1, 2, 3].map((k) => all[(i + k) % all.length]);
+}
+
+function contextFor(pagePath) {
+  const m = /ekspeditsioonid\/([^/]+)\/index\.html$/.exec(pagePath || '');
+  const page = m ? all.find((e) => e.slug === m[1]) : null;
+  return { site, page, related: page ? related(page) : [] };
+}
 
 // Build-time reminder: the copy and the logo are drafts until Jaskar approves them.
 function approvalWarning() {
@@ -79,6 +142,8 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(root, 'index.html'),
+        expeditions: resolve(root, 'ekspeditsioonid/index.html'),
+        ...detailInputs,
       },
     },
   },
@@ -86,9 +151,10 @@ export default defineConfig({
     approvalWarning(),
     handlebars({
       partialDirectory: resolve(root, 'src/partials'),
-      context: () => ({ site }),
+      context: contextFor,
       helpers: {
         eq: (a, b) => a === b,
+        gt: (a, b) => a > b,
         inc: (i) => i + 1,
         num,
         alt: (key) => {

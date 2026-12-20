@@ -2,11 +2,11 @@
 // The gauge gives every zone the same height (a piecewise-linear scale), so the thin
 // 0-200 m sunlight zone stays visible next to the 5 000 m deep zone. Inside a zone the scale is linear.
 export const ZONES = [
-  { from: 0, to: 200, name: 'Päikesevöönd' },
-  { from: 200, to: 1000, name: 'Hämaravöönd' },
-  { from: 1000, to: 4000, name: 'Pimevöönd' },
-  { from: 4000, to: 6000, name: 'Abüssaal' },
-  { from: 6000, to: 11000, name: 'Süvikuvöönd' },
+  { from: 0, to: 200, name: 'Päikesevöönd', line: 'Valgust jagub fotosünteesiks.' },
+  { from: 200, to: 1000, name: 'Hämaravöönd', line: 'Valgust on vähe, fotosünteesiks enam ei piisa.' },
+  { from: 1000, to: 4000, name: 'Pimevöönd', line: 'Ainus valgus on loomade endi oma.' },
+  { from: 4000, to: 6000, name: 'Abüssaal', line: 'Külm, pime ja peaaegu lõputu tasandik.' },
+  { from: 6000, to: 11000, name: 'Süvikuvöönd', line: 'Ookeani sügavaimad süvikud.' },
 ];
 
 export function zoneIndex(m) {
