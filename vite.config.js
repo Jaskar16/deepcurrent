@@ -133,7 +133,7 @@ function approvalWarning() {
     buildStart() {
       const open = [];
       if (!approval.copyApproved) open.push('copy-et.md text is an UNAPPROVED draft (copyApproved: false)');
-      if (!approval.logoFinal) open.push('the logo is the FALLBACK placeholder (logoFinal: false)');
+      if (!approval.logoFinal) open.push('the L5 logo set is not yet accepted by Jaskar (logoFinal: false; open: 16 px verdict)');
       if (open.length) {
         this.warn(`\n\n  !! DeepCurrent APPROVAL.json: ${open.join('; ')}.\n  !! Not ready to package. Flip the flags in src/content/APPROVAL.json only after Jaskar's yes.\n`);
       }

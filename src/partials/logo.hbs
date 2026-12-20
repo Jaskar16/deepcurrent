@@ -1,6 +1,7 @@
-{{!-- Logo: ONE swappable component. Placeholder = the fallback set from brand/logo (logoFinal: false in src/content/APPROVAL.json).
-     To swap: replace public/brand/deepcurrent-medium-horizontal-on-{dark,light}.svg (keep the names) or change src below.
-     Intrinsic size 1137.5 x 310 -> rendered at the height set in CSS (.logo img). --}}
+{{!-- Logo: ONE swappable component. L5 "Sonar" medium horizontal lockup from brand/logo/ (see brand/logo/LOGO-SPEC.md).
+     logoFinal stays false in src/content/APPROVAL.json until Jaskar accepts the set (open item: "partly" at 16 px).
+     <img>, not inline SVG, so the header and footer copies never share ids.
+     Intrinsic size 1247.09 x 330 -> rendered at the height set in CSS (.logo img). --}}
 <a class="logo" href="/" aria-label="DeepCurrent – avaleht">
-  <img src="/brand/deepcurrent-medium-horizontal-on-{{#if light}}light{{else}}dark{{/if}}.svg" alt="" width="1138" height="310">
+  <img src="/brand/deepcurrent-medium-horizontal-on-{{#if light}}light{{else}}dark{{/if}}.svg" alt="" width="1247" height="330">
 </a>
