@@ -56,7 +56,7 @@
           <p class="facts-panel__zone"><strong>{{zoneName}}.</strong> {{zoneLine}}</p>
           <span class="depth-ruler" aria-hidden="true">
             {{> depth-scale }}
-            <span class="depth-ruler__ticks">{{#each @root.site.zones}}<span>{{fromText}}</span>{{/each}}<span>11&nbsp;000&nbsp;m</span></span>
+            <span class="depth-ruler__ticks">{{#each @root.site.zones}}<span style="--at: {{pct}}%">{{fromText}}</span>{{/each}}<span style="--at: 100%">11&nbsp;000&nbsp;m</span></span>
           </span>
         </div>
         <dl class="facts-panel__list">
