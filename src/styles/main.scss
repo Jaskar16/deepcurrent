@@ -1334,6 +1334,7 @@ select {
 .form-success[hidden],
 .form-field__help[hidden],
 .form-field__error[hidden] { display: none; }
+.no-js [data-show-for-topic][hidden] { display: grid; } // hidden in the HTML (no layout shift); without JS it shows
 .form__required { color: var(--dc-slate-600); font-size: var(--step-small); }
 .form-row { display: grid; gap: var(--space-l); }
 
@@ -1505,6 +1506,8 @@ input[type='radio'] {
 }
 .form-section { padding-top: var(--space-xl); &:focus { outline: none; } }
 .form-section--deeper {
+  // error-700 is 4.43:1 on twilight: a darker red here keeps error text and asterisks at AA (5.14:1)
+  --dc-error-700: #B02A34;
   padding-top: var(--space-section);
   padding-bottom: 0;
   background: var(--zone-twilight);
