@@ -1548,13 +1548,18 @@ input[type='radio'] {
 .amount__text { color: var(--dc-slate-600); font-size: var(--step-small); }
 .options--row { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); max-width: 44rem; }
 
-// contact topic chips reuse the filter chips; an invalid group gets a red outline on its chips
+// contact topic chips reuse the filter chips; an invalid group gets a red outline on its chips.
+// A fixed grid (1 column, 2 from 48em) instead of free wrapping: the rows must not change when the
+// web font replaces the fallback (free wrapping did, CLS 0.045 on phones).
+.form .chips { display: grid; grid-template-columns: minmax(0, 1fr); max-width: 44rem; }
+.form .chip span { width: 100%; }
 .form .chip input[aria-invalid='true'] + span { border-color: var(--dc-error-700); }
 
 @media (min-width: 48em) {
   .form-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .amounts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .amount--other { grid-column: 1 / -1; }
+  .form .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 64em) {
   .form-layout { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); column-gap: var(--space-2xl); align-items: start; }
