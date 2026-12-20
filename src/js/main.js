@@ -3,6 +3,7 @@
 import { ZONES, depthPercent, zoneIndex } from './depth.js';
 import { initFilters } from './filters.js';
 import { initCarousel } from './carousel.js';
+import { initForms } from './forms.js';
 
 const NBSP = '\u00A0';
 const formatDepth = (m) => String(Math.round(m)).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
@@ -157,3 +158,4 @@ initSlider();
 initGauge();
 initFilters();
 initCarousel();
+initForms();

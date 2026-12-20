@@ -148,6 +148,9 @@ export default defineConfig({
       input: {
         main: resolve(root, 'index.html'),
         expeditions: resolve(root, 'ekspeditsioonid/index.html'),
+        contact: resolve(root, 'kontakt/index.html'),
+        register: resolve(root, 'registreerimine/index.html'),
+        notFound: resolve(root, '404.html'),
         ...detailInputs,
       },
     },
