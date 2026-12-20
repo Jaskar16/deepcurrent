@@ -1546,7 +1546,8 @@ input[type='radio'] {
 .amount__value { font-family: var(--font-display); font-size: clamp(1.75rem, 1.5rem + 1vw, 2.5rem); font-weight: 300; line-height: 1.1; letter-spacing: -0.02em; }
 .amount--other .amount__value { font-family: var(--font-body); font-size: 1.125rem; font-weight: 600; letter-spacing: 0; }
 .amount__text { color: var(--dc-slate-600); font-size: var(--step-small); }
-.options--row { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); max-width: 44rem; }
+.options--row { grid-template-columns: minmax(0, 1fr); max-width: 44rem; }
+.option > span { min-width: 0; }
 
 // contact topic chips reuse the filter chips; an invalid group gets a red outline on its chips.
 // A fixed grid (1 column, 2 from 48em) instead of free wrapping: the rows must not change when the
@@ -1560,6 +1561,7 @@ input[type='radio'] {
   .amounts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .amount--other { grid-column: 1 / -1; }
   .form .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .options--row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 64em) {
   .form-layout { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); column-gap: var(--space-2xl); align-items: start; }
