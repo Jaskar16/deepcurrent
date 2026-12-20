@@ -152,6 +152,22 @@ function initGauge() {
   render();
 }
 
+// ---------- Hero signature: marine snow + sonar (M3-C1) ----------
+// Lazy chunk after load + idle, so it is never on the LCP path. Nothing is requested or drawn under
+// reduced motion, without canvas 2D, with Save-Data, or when the hero is missing.
+function initHeroSonar() {
+  const hero = document.querySelector('.hero');
+  if (!hero) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (navigator.connection && navigator.connection.saveData) return;
+  if (!document.createElement('canvas').getContext) return;
+  const go = () => import('./hero-sonar.js').then((m) => {
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) m.startHeroSonar(hero);
+  }).catch(() => { /* decorative: the static hero stays */ });
+  const idle = () => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 600));
+  if (document.readyState === 'complete') idle(); else window.addEventListener('load', idle, { once: true });
+}
+
 initMenu();
 initHeroAlt();
 initSlider();
@@ -159,3 +175,4 @@ initGauge();
 initFilters();
 initCarousel();
 initForms();
+initHeroSonar();
