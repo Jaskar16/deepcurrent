@@ -464,9 +464,16 @@ main:focus { outline: none; }
   .hero__actions { margin-top: var(--space-m); gap: 0.5rem; }
 }
 
-// upright phones: the submarine larger, its sonar runs off the right edge
+// upright phones: the submarine larger, its sonar runs off the right edge.
+// M3-D2, visible viewport: the buttons and the pause button end --hero-reserve above the bottom of 100svh, so Safari's
+// bottom toolbar (iOS 26 floats it over the page) never covers them. The stage gives up its room first (the submarine
+// gets smaller and reaches behind the title, where its dots are dimmed); the words never change.
 @media (max-width: 47.99em) and (orientation: portrait) {
+  .hero__pin { --hero-reserve: 5.5rem; }
+  .hero__still { min-height: 7rem; margin-bottom: -2.5rem; }
   .hero__still img { width: 116%; object-position: 0 50%; }
+  .hero__content { padding-bottom: var(--hero-reserve); }
+  .hero__motion { bottom: var(--hero-reserve); }
 }
 
 // text left, stage right: desktop, and wide but low windows (landscape phones, tablets, zoomed pages)
