@@ -12,9 +12,10 @@
 // - Test hooks: ?freeze (one deterministic frame at time 0), &shape=0..2 (0 submarine, 1 seahorse, 2 logo),
 //   &push=x,y (a pushed-away frame, CSS px), &bare (shape only, for the still), &t=seconds; ?hero-slow (forces the
 //   watchdog); window.__hero = counters for the frame checks.
-import { WebGLRenderer, Scene, Camera, Points, BufferGeometry, BufferAttribute, ShaderMaterial, CustomBlending, OneFactor, OneMinusSrcAlphaFactor, Vector2, Vector3, Vector4, Matrix4, Matrix3, Euler } from 'three';
+import { Scene, Camera, Points, BufferGeometry, BufferAttribute, ShaderMaterial, CustomBlending, OneFactor, OneMinusSrcAlphaFactor, Vector2, Vector3, Vector4, Matrix4, Matrix3, Euler } from 'three';
 import { submarine, seahorse, logo, order, shuffled, random, BOW, LOGO_ASPECT, SEA_ASPECT } from './hero-shapes.js';
 import { isPaused, initMotionButton } from './motion.js';
+import { joinGl, claimGl, ownsGl, leaveGl, NOISE, PUSH, CALM, PLACE, FRAG, breathe } from './dots-gl.js';
 
 const COUNT = { phone: 9000, wide: 24000 };
 const SNOW = { phone: 320, wide: 1100 };
@@ -23,41 +24,6 @@ const ARC_DOTS = { phone: 1100, wide: 2600 };
 const BOX = { w: 3.2, h: 1.9, ox: 1.42, oy: 1.08 };
 const POSE = { yaw: -0.52, pitch: 0.17, roll: -0.045 };
 const PING = { period: 5.6, travel: 3.6, start: 1.25 }; // s; the still shows the ping 1.25 s after it left the bow
-
-const NOISE = /* glsl */ `
-  vec2 current(vec2 p, float t) { // a cheap swirling field
-    return vec2(sin(p.y * 3.1 + t * 0.7) + 0.5 * sin(p.y * 7.3 - p.x * 2.0 + t), cos(p.x * 2.7 - t * 0.6) + 0.5 * cos(p.x * 6.1 + p.y * 3.0 + t * 1.1));
-  }
-  // M3-D2: a flow field without sources or sinks (the curl of a stream function), so dots circle in eddies
-  // like water instead of bunching up. psi = sin(1.7x + t) sin(1.3y - 0.8t) + 0.5 sin(3.1x - 2.3y + 1.3t)
-  vec2 curl(vec2 p, float t) {
-    float a = p.x * 1.7 + t, b = p.y * 1.3 - t * 0.8, c = p.x * 3.1 - p.y * 2.3 + t * 1.3;
-    float dx = 1.7 * cos(a) * sin(b) + 1.55 * cos(c);
-    float dy = 1.3 * sin(a) * cos(b) - 1.15 * cos(c);
-    return vec2(dy, -dx);
-  }`;
-const PUSH = /* glsl */ `
-  uniform vec4 uPush[4]; // x, y (px), strength, radius
-  vec2 pushed(vec2 q, float rnd) {
-    vec2 o = vec2(0.0);
-    for (int i = 0; i < 4; i++) {
-      vec2 d = q - uPush[i].xy;
-      float l = length(d) + 0.001;
-      float f = max(0.0, 1.0 - l / uPush[i].w);
-      vec2 dir = d / l;
-      o += (dir * (0.45 + 0.9 * rnd) + vec2(-dir.y, dir.x) * (rnd - 0.35) * 0.5) * f * uPush[i].w * 0.72 * uPush[i].z;
-    }
-    return o;
-  }`;
-const CALM = /* glsl */ `
-  uniform vec4 uText; // the text block: x0, y0, x1, y1 (px). Dots inside it are dimmed, so the words stay readable
-  uniform float uTop; // M3-D2: the header's bottom (px); dots above it are dimmed too, so its words stay readable
-  float calm(vec2 q) {
-    vec2 d = max(uText.xy - q, q - uText.zw);
-    return smoothstep(-6.0, 34.0, max(d.x, d.y)) * smoothstep(uTop - 10.0, uTop + 6.0, q.y);
-  }`;
-const PLACE = /* glsl */ `
-  vec4 place(vec2 q, vec2 view) { return vec4(q.x / view.x * 2.0 - 1.0, 1.0 - q.y / view.y * 2.0, 0.0, 1.0); }`;
 
 const DOT_VERT = /* glsl */ `
   attribute vec3 aSea; attribute vec3 aSeaN; attribute vec3 aLogo;
@@ -157,15 +123,6 @@ const ARC_VERT = /* glsl */ `
     gl_Position = place(q, uView);
   }`;
 
-const FRAG = /* glsl */ `
-  varying vec4 vC;
-  void main() {
-    float a = vC.a * (1.0 - smoothstep(0.26, 0.5, length(gl_PointCoord - 0.5)));
-    gl_FragColor = vec4(vC.rgb * a, a); // premultiplied
-  }`;
-
-// Setup in short steps: the main thread gets a break between them.
-const breathe = () => new Promise((r) => (window.scheduler && scheduler.yield ? scheduler.yield().then(r) : setTimeout(r, 0)));
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const smooth = (x, a, b) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 // Scroll 0..1 -> morph 0..2. Each shape holds still for a part of the way, so it can be recognised.
@@ -249,17 +206,15 @@ export async function startHeroDots(hero) {
   const stats = { state: 'loading', frames: 0, count: N, snow: SNOW[kind], arcs: ARC_DOTS[kind], jsMs: 0, morph: 0, dpr: 1 };
   window.__hero = stats;
 
-  const canvas = document.createElement('canvas');
-  canvas.className = 'hero__canvas';
-  canvas.setAttribute('aria-hidden', 'true');
-
   // ---------- renderer first: without WebGL nothing else is worth doing ----------
-  const context = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, preserveDrawingBuffer: freeze });
-  if (!context) { stats.state = 'no-webgl'; return; } // the still picture stays
-  const renderer = new WebGLRenderer({ canvas, context, alpha: true });
+  // M3-E: the page's one canvas + renderer (dots-gl.js), shared with the donate block's seahorse. The hero claims it
+  // whenever it comes on screen; while the seahorse has it, the hero draws nothing (it is off screen then anyway).
+  const owner = { release: () => owner.onRelease?.(), lost: () => owner.onLost?.() }; // set once the run code exists
+  const gl = joinGl(owner, { freeze });
+  if (!gl) { stats.state = 'no-webgl'; return; } // the still picture stays
+  const { canvas, context, renderer } = gl;
   let broken = false;
   renderer.debug.onShaderError = () => { broken = true; };
-  renderer.setClearColor(0x000000, 0);
   await breathe();
   const geo = await buildDots(N, kind);
   const snowGeo = new BufferGeometry();
@@ -285,6 +240,7 @@ export async function startHeroDots(hero) {
     uSub: { value: new Vector3() }, uSea: { value: new Vector3() }, uLogo: { value: new Vector3() }, uDot: { value: new Vector3() },
     uRotSub: { value: new Matrix3() }, uRotSea: { value: new Matrix3() }, uMorph: { value: new Vector2() }, uGrow: { value: 1 },
   };
+  const materials = [];
   const scene = new Scene();
   const camera = new Camera(); // the shaders work in screen pixels: no projection needed
   const add = (geometry, vertexShader, renderOrder, own = {}) => {
@@ -292,6 +248,7 @@ export async function startHeroDots(hero) {
       vertexShader, fragmentShader: FRAG, uniforms: { ...shared, ...own }, depthTest: false, depthWrite: false, transparent: true,
       blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor,
     }));
+    materials.push(points.material);
     points.frustumCulled = false;
     points.renderOrder = renderOrder;
     scene.add(points);
@@ -316,8 +273,7 @@ export async function startHeroDots(hero) {
     const box = pin.getBoundingClientRect();
     const st = stage.getBoundingClientRect(); // the picture is "object-fit: contain": the same fit is repeated here
     const dpr = Math.min(window.devicePixelRatio || 1, bare ? 3 : 2);
-    renderer.setPixelRatio(dpr);
-    renderer.setSize(box.width, box.height, false);
+    if (ownsGl(owner)) { renderer.setPixelRatio(dpr); renderer.setSize(box.width, box.height, false); }
     stats.dpr = dpr;
     shared.uDpr.value = dpr;
     shared.uView.value.set(box.width, box.height);
@@ -412,10 +368,17 @@ export async function startHeroDots(hero) {
     });
   };
 
-  // ---------- frozen frame for tests and for the still ----------
-  if (freeze) {
+  // Takes the shared canvas into the hero (first start, or back from the donate block): same size and pose at once.
+  const take = (cls) => {
+    if (!claimGl(owner)) return;
+    canvas.className = cls;
     pin.append(canvas);
     layout();
+  };
+
+  // ---------- frozen frame for tests and for the still ----------
+  if (freeze) {
+    take('hero__canvas');
     const forced = params.get('shape');
     morph = forced === null ? morphAt(progress) : Number(forced);
     const at = (params.get('push') || '').split(',').map(Number);
@@ -430,8 +393,9 @@ export async function startHeroDots(hero) {
     button.hidden = bare;
     still.classList.add('is-replaced');
     stats.state = 'frozen';
-    stats.freezeAt = (s, t = time) => { morph = s; time = t; layout(); draw(); };
+    stats.freezeAt = (s, t = time) => { morph = s; time = t; take('hero__canvas is-on is-instant'); layout(); draw(); };
     hero.dataset.hero = 'frozen';
+    new IntersectionObserver(([e]) => { if (e.isIntersecting && !ownsGl(owner)) { take('hero__canvas is-on is-instant'); draw(); } }).observe(pin);
     return;
   }
 
@@ -458,9 +422,10 @@ export async function startHeroDots(hero) {
     observer?.disconnect();
     resize?.disconnect();
     still.classList.remove('is-replaced');
-    canvas.classList.remove('is-on');
+    if (ownsGl(owner)) canvas.classList.remove('is-on');
     button.hidden = true;
-    setTimeout(() => { canvas.remove(); [geo, snowGeo, arcGeo, renderer].forEach((x) => x.dispose()); }, 400);
+    leaveGl(owner); // the last owner to leave releases the context and removes the canvas
+    setTimeout(() => { [geo, snowGeo, arcGeo, ...materials].forEach((x) => x.dispose()); }, 400);
   };
 
   const watch = (ms) => {
@@ -508,29 +473,48 @@ export async function startHeroDots(hero) {
     stats.jsMs += performance.now() - t0;
     if (!paused) ask();
   };
-  const ask = () => { if (!raf && alive && seen && !document.hidden) raf = requestAnimationFrame(frame); };
+  const ask = () => { if (!raf && alive && seen && !document.hidden && ownsGl(owner)) raf = requestAnimationFrame(frame); };
   const sleep = () => { cancelAnimationFrame(raf); raf = 0; };
   const wake = () => { readScroll(); last = 0; windowMs = 0; windowFrames = 0; ask(); };
 
-  layout();
+  owner.onRelease = sleep;
+  owner.onLost = () => stop('context-lost');
+  // Normally the hero is on screen here. If the reader is already down at the donate block (and its seahorse has the
+  // canvas), the hero waits: the observer below takes the canvas when the hero comes back on screen.
+  const r0 = pin.getBoundingClientRect();
+  const first = !gl.current || (r0.bottom > 0 && r0.top < innerHeight);
+  if (first) take('hero__canvas'); else layout();
+  canvas.remove(); // it goes into the hero only after the first frame is drawn
   morph = morphAt(progress); // reloaded half way down: start in that shape, no replay
   // shaders compile in the background where the browser can (Firefox can't)
   if (context.getExtension('KHR_parallel_shader_compile')) await renderer.compileAsync(scene, camera);
-  draw();
-  if (broken || context.isContextLost()) { renderer.dispose(); stats.state = 'no-webgl'; return; }
-  pin.append(canvas);
-  // Swap: the canvas (same pose as the still, clock standing) fades in over it; only then the still goes.
-  requestAnimationFrame(() => {
-    canvas.classList.add('is-on');
-    if (morph > 0.001) still.classList.add('is-replaced');
-    setTimeout(() => { if (alive) { still.classList.add('is-replaced'); clock = 1; } }, 320);
-  });
+  if (first) draw();
+  if (broken || context.isContextLost()) { leaveGl(owner); stats.state = 'no-webgl'; return; }
+  if (first) {
+    pin.append(canvas);
+    // Swap: the canvas (same pose as the still, clock standing) fades in over it; only then the still goes.
+    requestAnimationFrame(() => {
+      canvas.classList.add('is-on');
+      if (morph > 0.001) still.classList.add('is-replaced');
+      setTimeout(() => { if (alive) { still.classList.add('is-replaced'); clock = 1; } }, 320);
+    });
+  }
   initMotionButton(button);
   button.hidden = false;
   stats.state = 'running';
   hero.dataset.hero = 'running';
 
-  observer = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); else sleep(); });
+  observer = new IntersectionObserver(([e]) => {
+    seen = e.isIntersecting;
+    if (!seen) { sleep(); return; }
+    if (alive && !ownsGl(owner)) { // back from the donate block: drawn before it shows
+      take('hero__canvas is-on');
+      draw();
+      still.classList.add('is-replaced');
+      clock = 1;
+    }
+    wake();
+  });
   observer.observe(pin);
   resize = new ResizeObserver(() => { if (alive) { layout(); ask(); } });
   resize.observe(pin);
@@ -538,7 +522,6 @@ export async function startHeroDots(hero) {
   document.addEventListener('visibilitychange', () => (document.hidden ? sleep() : wake()));
   document.addEventListener('dc:motion', () => { pointer.on = false; wake(); });
   addEventListener('scroll', () => { if (alive && seen) { readScroll(); ask(); } }, { passive: true });
-  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); stop('context-lost'); });
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => { if (e.matches) stop('reduced-motion'); });
 
   // Mouse and pen: pointer events. Finger: passive touch events, because the browser cancels pointer events when a

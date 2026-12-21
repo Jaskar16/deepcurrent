@@ -166,6 +166,29 @@ function initHero() {
   if (document.readyState === 'complete') loaded(); else addEventListener('load', loaded, { once: true });
 }
 
+// ---------- Dot seahorse: donate block and 404 (M3-E) ----------
+// Same rules as the hero: never under reduced motion or Save-Data (the still picture stays), and nothing is requested
+// before the page has loaded and gone idle. Then the chunk loads when the block comes within half a screen; on Home it
+// shares the three.js chunk the hero already loaded.
+function initDots() {
+  const hosts = [...document.querySelectorAll('[data-dots]')];
+  if (!hosts.length || matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) return;
+  const freeze = new URLSearchParams(location.search).has('freeze');
+  const watch = () => {
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      import('./dot-seahorse.js').then((m) => m.startSeahorse(e.target)).catch(() => { /* decorative: the still picture stays */ });
+    }), { rootMargin: '50% 0px' });
+    hosts.forEach((h) => io.observe(h));
+  };
+  const loaded = () => {
+    if (freeze) { watch(); return; }
+    setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(watch, { timeout: 2000 }) : watch()), HERO_DELAY);
+  };
+  if (document.readyState === 'complete') loaded(); else addEventListener('load', loaded, { once: true });
+}
+
 // M3-D2: the header is fixed while the hero is pinned (CSS, .hero-scroll + the pin query). At the hero's end it is
 // released: absolute at the place where it is at that moment, so it scrolls away with the hero. No per-frame work:
 // one IntersectionObserver whose top edge is the header's bottom.
@@ -193,3 +216,4 @@ initFilters();
 initCarousel();
 initForms();
 initHero();
+initDots();
