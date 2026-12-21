@@ -1151,6 +1151,11 @@ select {
   .filters__fields .field { flex: none; }
   .filters__actions { flex: none; }
 }
+// Tablets (768-1023): "Tühjenda filtrid" right-aligned, on the selects' row where it fits (about 875 px up),
+// else on its own line under it. At 768 the row needs ~813 px of a 709 px panel without cutting a chosen option.
+@media (min-width: 48em) and (max-width: 63.99em) {
+  .filters__actions { margin-left: auto; }
+}
 
 // ---------- The list ----------
 .exp-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
