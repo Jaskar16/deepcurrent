@@ -161,9 +161,10 @@ export function submarine(count) {
 }
 
 // ---------- Shapes from the logo files ----------
-// The outlines are drawn with their FULL bounds: the stacked logo's own viewBox is 27.4 units too short
-// and cuts the tail of the "p" (HANDOVER), so the box is set here, not read from the file.
-const LOGO_BOX = [0, 0, 898.22, 640];
+// The stacked logo is a straight copy of brand/logo/deepcurrent-big-stacked-on-dark.svg; its own viewBox
+// (0 0 898.22 641.5 since the B0 fix) holds the whole "p", so the box is read from the file.
+const LOGO_BOX = logoSvg.match(/viewBox="([^"]+)"/)[1].trim().split(/[\s,]+/).map(Number);
+const EMBLEM_END = 470; // SVG units: the emblem (arcs + seahorse) ends here and the name begins
 const SEA_BOX = [-1.6, 0.3, 62.6, 100.3]; // the seahorse alone (its file leaves room for the arcs)
 export const LOGO_ASPECT = LOGO_BOX[2] / LOGO_BOX[3];
 export const SEA_ASPECT = SEA_BOX[2] / SEA_BOX[3];
@@ -235,9 +236,9 @@ export async function seahorse(count) {
 // Stacked logo: width 1, centred. More than half of the dots go to the name, so the letters are close to solid.
 export async function logo(count, scale) {
   const R = random(3);
-  const img = await raster(logoSvg, LOGO_BOX, 898 * scale);
+  const img = await raster(logoSvg, LOGO_BOX, LOGO_BOX[2] * scale);
   const { w, h, d } = img;
-  const split = Math.round((470 / 640) * h);
+  const split = Math.round((EMBLEM_END / LOGO_BOX[3]) * h);
   const o = shape(count);
   const put = (alphaFill, size) => (x, y, edge) => {
     const i = (Math.floor(y) * w + Math.floor(x)) * 4;
