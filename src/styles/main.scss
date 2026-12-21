@@ -1143,11 +1143,12 @@ select {
   .filters__apply { display: none; }
   // M3-C2 (F1): one row. "Filtreeri" is floated, so it is not the fieldset's rendered legend but a flex item
   // that sits on the selects' row; the selects share the row width; "Tühjenda filtrid" ends the same row.
-  .filters__panel { display: flex; align-items: end; gap: var(--space-m); }
-  .filters__fields { flex: 0 1 50rem; min-width: 0; display: flex; align-items: end; gap: var(--space-s); }
+  // The selects keep their natural width (never cut a chosen option); where the row is too narrow (about 768-900 px)
+  // "Tühjenda filtrid" wraps under the row instead.
+  .filters__panel { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-s) var(--space-m); }
+  .filters__fields { flex: 0 0 auto; display: flex; align-items: end; gap: var(--space-s); }
   .filters__legend { float: left; display: flex; align-items: center; min-height: 2.75rem; margin: 0 var(--space-2xs) 0 0; }
-  .filters__fields .field { flex: 1 1 0; min-width: 0; max-width: 16rem; }
-  .filters__fields select { width: 100%; text-overflow: ellipsis; }
+  .filters__fields .field { flex: none; }
   .filters__actions { flex: none; }
 }
 
