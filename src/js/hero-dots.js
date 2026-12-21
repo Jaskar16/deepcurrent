@@ -51,9 +51,10 @@ const PUSH = /* glsl */ `
   }`;
 const CALM = /* glsl */ `
   uniform vec4 uText; // the text block: x0, y0, x1, y1 (px). Dots inside it are dimmed, so the words stay readable
+  uniform float uTop; // M3-D2: the header's bottom (px); dots above it are dimmed too, so its words stay readable
   float calm(vec2 q) {
     vec2 d = max(uText.xy - q, q - uText.zw);
-    return smoothstep(-6.0, 34.0, max(d.x, d.y));
+    return smoothstep(-6.0, 34.0, max(d.x, d.y)) * smoothstep(uTop - 10.0, uTop + 6.0, q.y);
   }`;
 const PLACE = /* glsl */ `
   vec4 place(vec2 q, vec2 view) { return vec4(q.x / view.x * 2.0 - 1.0, 1.0 - q.y / view.y * 2.0, 0.0, 1.0); }`;
@@ -277,6 +278,7 @@ export async function startHeroDots(hero) {
     uS: { value: 1 },
     uIn: { value: freeze ? 1 : 0 }, // the snow fades in
     uEdge: { value: 0 }, // the arcs end before this x (the depth gauge)
+    uTop: { value: 0 },
     uDotA: { value: 1 },
   };
   const dots = {
@@ -338,6 +340,7 @@ export async function startHeroDots(hero) {
     const stacked = left < 1;
     const hb = header ? Math.max(...[...header.querySelectorAll('.logo, .menu-toggle, .site-nav')].filter((e) => getComputedStyle(e).position === 'static').map((e) => e.getBoundingClientRect()).filter((r) => r.height).map((r) => r.bottom - header.getBoundingClientRect().top)) + 10 : 20;
     const y0 = Math.max(stacked ? 20 : top, hb);
+    shared.uTop.value = header ? hb - 10 : 0;
     const titleTop = content.firstElementChild.getBoundingClientRect().top - box.top;
     const vh = (stacked ? Math.min(top + st.height, titleTop - 14) : top + st.height) - y0;
     const cy = y0 + vh / 2;
