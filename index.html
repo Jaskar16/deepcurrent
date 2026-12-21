@@ -39,6 +39,15 @@
 
     <section class="zone zone--sun mission" aria-labelledby="missioon-title" data-depth-from="0" data-depth-to="200">
       <div class="wrap mission__grid">
+        {{!-- M3-C2: the mascot large beside the mission text, its quote (copy-et.md) as a speech bubble pointing at it --}}
+        <figure class="mascot mascot--hello">
+          <picture class="mascot__img">
+            <source type="image/avif" srcset="/images/06-mascot-seahorse-240.avif 240w, /images/06-mascot-seahorse-480.avif 480w" sizes="(min-width: 75em) 12rem, (min-width: 48em) 9rem, 6.5rem">
+            <source type="image/webp" srcset="/images/06-mascot-seahorse-240.webp 240w, /images/06-mascot-seahorse-480.webp 480w" sizes="(min-width: 75em) 12rem, (min-width: 48em) 9rem, 6.5rem">
+            <img src="/images/06-mascot-seahorse-240.png" width="240" height="481" alt="" loading="lazy" decoding="async">
+          </picture>
+          <figcaption class="bubble">„Tere, mina olen DeepCurrenti merihobu. Päriselt elavad merihobud madalas vees, aga uudishimu viib mind ka kõige sügavamale.”</figcaption>
+        </figure>
         <div class="mission__text">
           <p class="mission__tag">Meist</p>
           <h2 id="missioon-title">Teadus, milles saad ise kaasa lüüa</h2>
@@ -50,14 +59,6 @@
           <div><dt>sügavaim maanduri laskumine</dt><dd><span class="num">8&nbsp;400</span>&nbsp;m</dd></div>
           <div><dt>uut liiki meie proovides</dt><dd class="num">27</dd></div>
         </dl>
-        <figure class="mascot">
-          <picture>
-            <source type="image/avif" srcset="/images/06-mascot-seahorse-240.avif 240w, /images/06-mascot-seahorse-480.avif 480w" sizes="7.5rem">
-            <source type="image/webp" srcset="/images/06-mascot-seahorse-240.webp 240w, /images/06-mascot-seahorse-480.webp 480w" sizes="7.5rem">
-            <img src="/images/06-mascot-seahorse-240.png" width="240" height="481" alt="" loading="lazy" decoding="async">
-          </picture>
-          <figcaption>„Tere, mina olen DeepCurrenti merihobu. Päriselt elavad merihobud madalas vees, aga uudishimu viib mind ka kõige sügavamale.”</figcaption>
-        </figure>
       </div>
     </section>
 
@@ -140,6 +141,16 @@
         <h2 id="anneta-title">Iga proov loeb</h2>
         <p class="donate__text">25 eurost piisab, et üks süvamere isend saaks pildistatud ja kirjeldatud.</p>
         <a class="btn btn--coral" href="/registreerimine/#annetus">Anneta</a>
+        {{!-- M3-C2: the mascot on a light disc (a lamp in the dark) fills the right side; decorative, smaller than in "Meist" --}}
+        <div class="donate__mascot" aria-hidden="true">
+          <span class="mascot-disc">
+            <picture>
+              <source type="image/avif" srcset="/images/06-mascot-seahorse-240.avif 240w, /images/06-mascot-seahorse-480.avif 480w" sizes="(min-width: 64em) 6.5rem, 3.25rem">
+              <source type="image/webp" srcset="/images/06-mascot-seahorse-240.webp 240w, /images/06-mascot-seahorse-480.webp 480w" sizes="(min-width: 64em) 6.5rem, 3.25rem">
+              <img src="/images/06-mascot-seahorse-240.png" width="240" height="481" alt="" loading="lazy" decoding="async">
+            </picture>
+          </span>
+        </div>
         <p class="donate__floor">Ookeani sügavaim koht on peaaegu 11&nbsp;000 meetri sügavusel.</p>
       </div>
     </section>

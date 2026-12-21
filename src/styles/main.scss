@@ -522,17 +522,70 @@ main:focus { outline: none; }
     div + div { padding-left: var(--space-m); border-left: 1px solid rgb(10 34 54 / 0.18); }
   }
 }
+// M3-C2: "Meist" mascot, large, with its quote as a speech bubble. Phones/tablets: mascot + bubble side by
+// side above the text; desktop: a second column beside the text, the mascot about as tall as the text block.
+.mascot--hello {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-m);
+  --bubble-top: 0.25rem;
+  .mascot__img img { width: 6.5rem; }
+}
+.mascot .bubble {
+  position: relative;
+  max-width: 22rem;
+  margin-top: var(--bubble-top);
+  padding: var(--space-s) var(--space-m);
+  border: 1px solid rgb(10 34 54 / 0.18);
+  border-radius: 1.25rem;
+  background: var(--dc-white);
+  color: var(--dc-navy-900);
+  font-size: 1rem;
+  font-style: normal;
+  line-height: 1.5;
+  // the tail points left, at the mascot's snout
+  &::before {
+    content: '';
+    position: absolute;
+    top: 1.25rem;
+    left: calc(-0.5rem - 1px);
+    width: 1rem;
+    height: 1rem;
+    border-left: 1px solid rgb(10 34 54 / 0.18);
+    border-bottom: 1px solid rgb(10 34 54 / 0.18);
+    background: var(--dc-white);
+    transform: rotate(45deg);
+  }
+}
+@media (min-width: 48em) {
+  .mascot--hello { --bubble-top: 0.75rem; .mascot__img img { width: 9rem; } }
+}
 @media (min-width: 75em) {
   .mission__grid {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas: 'text mascot' 'figures figures';
     column-gap: var(--space-2xl);
-    align-items: end;
+    align-items: center;
   }
   .mission__text { grid-area: text; }
   .keyfigures { grid-area: figures; }
-  .mascot { grid-area: mascot; align-self: end; img { width: 6.5rem; } }
+  .mascot--hello { grid-area: mascot; --bubble-top: 1.75rem; .mascot__img img { width: 12rem; } .bubble { max-width: 18rem; } }
 }
+
+// M3-C2: light disc behind the navy mascot wherever it sits on a dark surface (donate block, 404)
+.mascot-disc {
+  display: grid;
+  place-items: center;
+  width: var(--disc, 6rem);
+  height: var(--disc, 6rem);
+  border-radius: 50%;
+  background: var(--dc-mist-100);
+  box-shadow: 0 0 0 0.5rem rgb(127 227 218 / 0.14), 0 0 3rem 0.5rem rgb(127 227 218 / 0.16);
+  picture { display: contents; }
+  img { width: auto; height: calc(var(--disc, 6rem) * 0.8); }
+}
+.mascot .mascot-disc img { width: auto; height: calc(var(--disc, 6rem) * 0.8); }
 
 // ---------- Expedition cards ----------
 .exp-grid {
@@ -788,8 +841,23 @@ main:focus { outline: none; }
 // ---------- Donate (the floor) ----------
 .donate__inner {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'title mascot' 'text text' 'cta cta' 'floor floor';
   justify-items: start;
+  align-items: center;
   gap: var(--space-m);
+  h2 { grid-area: title; }
+  .donate__text { grid-area: text; }
+  .btn { grid-area: cta; }
+  .donate__floor { grid-area: floor; }
+}
+.donate__mascot { grid-area: mascot; justify-self: end; .mascot-disc { --disc: 5.5rem; } }
+@media (min-width: 64em) {
+  .donate__inner {
+    grid-template-areas: 'title mascot' 'text mascot' 'cta mascot' 'floor floor';
+    column-gap: var(--space-2xl);
+  }
+  .donate__mascot { margin-right: var(--space-xl); .mascot-disc { --disc: clamp(12rem, 6rem + 8vw, 16rem); } }
 }
 .donate h2 { font-size: var(--step-display); letter-spacing: -0.03em; }
 .donate__text { max-width: 30em; color: var(--dc-mist-300); font-size: 1.125rem; }
@@ -1073,9 +1141,14 @@ select {
 @media (min-width: 48em) {
   .js .filters__toggle { display: none; }
   .filters__apply { display: none; }
-  .filters__panel { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-m) var(--space-l); }
-  .filters__fields { display: flex; flex-wrap: wrap; gap: var(--space-m); align-items: end; }
-  .filters__legend { float: left; width: 100%; }
+  // M3-C2 (F1): one row. "Filtreeri" is floated, so it is not the fieldset's rendered legend but a flex item
+  // that sits on the selects' row; the selects share the row width; "Tühjenda filtrid" ends the same row.
+  .filters__panel { display: flex; align-items: end; gap: var(--space-m); }
+  .filters__fields { flex: 0 1 50rem; min-width: 0; display: flex; align-items: end; gap: var(--space-s); }
+  .filters__legend { float: left; display: flex; align-items: center; min-height: 2.75rem; margin: 0 var(--space-2xs) 0 0; }
+  .filters__fields .field { flex: 1 1 0; min-width: 0; max-width: 16rem; }
+  .filters__fields select { width: 100%; text-overflow: ellipsis; }
+  .filters__actions { flex: none; }
 }
 
 // ---------- The list ----------
@@ -1289,6 +1362,9 @@ select {
   gap: var(--space-s);
   .btn { width: 100%; white-space: normal; text-align: center; }
   .text-link { color: var(--dc-mist-100); }
+  // M3-C2: now right under the title; a hairline separates the booking from the facts below it
+  padding-bottom: var(--space-m);
+  border-bottom: 1px solid rgb(159 191 198 / 0.25);
 }
 
 .detail__body { display: grid; gap: var(--space-xl); }
@@ -1461,6 +1537,27 @@ input[type='radio'] {
 }
 
 .form__submit { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-s) var(--space-m); }
+// M3-C2 (W1): the total right before the submit button on phones/tablets (same surface as the summary panel)
+.form__total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-s);
+  padding: var(--space-s) var(--space-m);
+  border-radius: var(--radius);
+  background: var(--dc-navy-900);
+  color: var(--dc-mist-300);
+}
+.form__total-value {
+  color: var(--dc-turquoise-300);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.no-js .form__total { display: none; } // the total needs the script
+@media (min-width: 64em) { .form__total { display: none; } }
 .form__note { color: var(--dc-slate-600); font-size: var(--step-small); max-width: 40em; }
 
 .form-success {
@@ -1608,14 +1705,12 @@ input[type='radio'] {
 .lost .page-lead { color: var(--dc-mist-300); }
 .lost__links { display: flex; flex-wrap: wrap; gap: var(--space-s); margin: var(--space-l) 0 0; padding: 0; list-style: none; }
 .mascot--lost {
-  img { width: 4.5rem; }
+  align-items: center;
+  .mascot-disc { --disc: 6.5rem; flex: none; }
   figcaption { color: var(--dc-mist-300); }
 }
 @media (min-width: 48em) {
-  .mascot--lost img { width: 5rem; }
-}
-@media (min-width: 75em) {
-  .mascot--lost { grid-area: auto; align-self: auto; img { width: 5rem; } } // undo the Home mission-grid placement
+  .mascot--lost .mascot-disc { --disc: 7.5rem; }
 }
 
 // ---------- Reduced motion ----------

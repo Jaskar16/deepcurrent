@@ -264,6 +264,7 @@ function initRegisterExtras() {
   const seatsHelp = form.querySelector('[data-seats-help]');
   const sum = document.querySelector('[data-reg-summary]');
   const out = (k) => sum.querySelector(`[data-sum-${k}]`);
+  const inline = form.querySelector('[data-sum-inline]');
 
   const update = () => {
     const exp = selectedExpedition(form);
@@ -277,6 +278,7 @@ function initRegisterExtras() {
     out('date').textContent = exp ? exp.date : '–';
     out('count').textContent = okCount ? String(n) : '–';
     out('total').textContent = exp && okCount ? `${num(n * exp.price)}${NBSP}€` : '–';
+    if (inline) inline.textContent = out('total').textContent; // M3-C2: the same total right before the button (phones/tablets)
   };
 
   const slug = new URLSearchParams(location.search).get('ekspeditsioon');

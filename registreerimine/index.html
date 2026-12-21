@@ -113,6 +113,8 @@
                 <p class="form-field__error" id="r-nousolek-viga" hidden></p>
               </div>
 
+              {{!-- M3-C2 (W1): phones/tablets see the total right before the button (the summary panel sits below the form there); hidden from 64em, where the panel is beside the form --}}
+              <p class="form__total" data-sum-inline-row><span class="form__total-label">Kokku</span> <span class="num form__total-value" data-sum-inline>–</span></p>
               <div class="form__submit">
                 <button class="btn btn--primary" type="submit" data-busy-text="Saadan…">Registreeru</button>
               </div>
