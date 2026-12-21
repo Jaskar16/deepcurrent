@@ -4,6 +4,7 @@ import { ZONES, depthPercent, zoneIndex } from './depth.js';
 import { initFilters } from './filters.js';
 import { initCarousel } from './carousel.js';
 import { initForms } from './forms.js';
+import { restoreMotion } from './motion.js';
 
 const NBSP = '\u00A0';
 const formatDepth = (m) => String(Math.round(m)).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
@@ -33,17 +34,6 @@ function initMenu() {
   });
   // back to desktop width: reset the panel state
   matchMedia('(min-width: 64em)').addEventListener('change', (e) => { if (e.matches) set(false); });
-}
-
-// ---------- Hero: the phone crop has its own alt text (no submersible in it) ----------
-function initHeroAlt() {
-  const img = document.querySelector('.hero__media img');
-  if (!img || !img.dataset.altPhone) return;
-  const desktopAlt = img.alt;
-  const mq = matchMedia('(max-width: 47.99em)');
-  const apply = () => { img.alt = mq.matches ? img.dataset.altPhone : desktopAlt; };
-  apply();
-  mq.addEventListener('change', apply);
 }
 
 // ---------- Slider ----------
@@ -152,32 +142,35 @@ function initGauge() {
   render();
 }
 
-// ---------- Hero signature: marine snow + sonar (M3-C1) ----------
-// Lazy chunk after load + idle, so it is never on the LCP path. Nothing is requested or drawn under
-// reduced motion, without canvas 2D, with Save-Data, or when the hero is missing.
-function initHeroSonar() {
+// ---------- Hero: the dot submarine (M3-D1) ----------
+// three.js is a lazy chunk, off the loading path: it starts HERO_DELAY ms after load, or at once with the first
+// scroll, pointer or touch. Nothing is requested under reduced motion or Save-Data: the still picture is the hero then
+// (the head script made the same choice for the hero's height before first paint).
+const HERO_DELAY = 1500;
+function initHero() {
   const hero = document.querySelector('.hero');
-  if (!hero) return;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  if (navigator.connection && navigator.connection.saveData) return;
-  if (!document.createElement('canvas').getContext) return;
-  const go = () => import('./hero-sonar.js').then((m) => {
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) m.startHeroSonar(hero);
-  }).catch(() => { /* decorative: the static hero stays */ });
-  // Start 2.5 s after load (then at the next idle moment): the loading phase stays free of animation work.
-  // Lighthouse M3-C1: starting at the first idle moment cost mobile TBT 48 -> 374 ms (median of 5, interleaved),
-  // because the frame loop ran inside the load window. The photo is complete on its own; the snow fades in after.
-  // ?freeze (screenshots/tests) starts at once.
-  const freeze = new URLSearchParams(location.search).has('freeze');
-  const idle = () => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 2000 }) : go()), freeze ? 0 : 2500);
-  if (document.readyState === 'complete') idle(); else window.addEventListener('load', idle, { once: true });
+  if (!hero || !document.documentElement.classList.contains('hero-scroll')) return;
+  let started = false;
+  const early = ['scroll', 'pointermove', 'pointerdown', 'touchstart', 'keydown'];
+  const go = () => {
+    if (started) return;
+    started = true;
+    early.forEach((n) => removeEventListener(n, go));
+    import('./hero-dots.js').then((m) => m.startHeroDots(hero)).catch(() => { /* decorative: the still picture stays */ });
+  };
+  const loaded = () => {
+    if (new URLSearchParams(location.search).has('freeze') || scrollY > 0) { go(); return; } // tests; reload half way down
+    early.forEach((n) => addEventListener(n, go, { passive: true }));
+    setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 2000 }) : go()), HERO_DELAY);
+  };
+  if (document.readyState === 'complete') loaded(); else addEventListener('load', loaded, { once: true });
 }
 
+restoreMotion();
 initMenu();
-initHeroAlt();
 initSlider();
 initGauge();
 initFilters();
 initCarousel();
 initForms();
-initHeroSonar();
+initHero();

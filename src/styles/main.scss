@@ -345,44 +345,56 @@ main:focus { outline: none; }
 }
 
 // ---------- Hero ----------
+// M3-D1: a dark stage with the dot submarine (still picture first, then the canvas of src/js/hero-dots.js).
+// .hero-scroll (set in the head, before first paint) makes the section taller than its content: the content is pinned
+// with position: sticky while the reader scrolls past, and the dots change shape. Without it: a normal one-screen hero.
 .hero {
   position: relative;
   background: var(--zone-hadal);
   color: var(--dc-mist-100);
   --focus: var(--dc-focus-amber);
 }
-.hero__media img {
-  width: 100%;
-  aspect-ratio: 710 / 887;
-  object-fit: cover;
-}
-.hero__content {
+.hero__pin {
   position: relative;
-  // phone: the headline sits below the image, overlapping only its darkest bottom band
-  margin-top: -4.5rem;
-  padding-bottom: var(--space-2xl);
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding-top: 4.25rem; // the overlaid header
+  overflow: clip;
+  background: radial-gradient(75% 46% at 55% 30%, #0B2C40, rgb(11 44 64 / 0)) var(--zone-hadal);
 }
-.hero__media { position: relative; display: block; }
-// M3-C1: decorative canvas (marine snow + sonar), added by src/js/hero-sonar.js; under the text
-.hero__sonar {
+.hero__still {
+  position: relative;
+  flex: 1 1 0;
+  display: block;
+  min-height: 11rem;
+  transition: opacity 280ms ease;
+  &.is-replaced { opacity: 0; visibility: hidden; transition: opacity 280ms ease, visibility 0s 280ms; }
+  img {
+    position: absolute;
+    inset: 0;
+    width: 116%; // phones: the submarine larger, its sonar runs off the right edge
+    max-width: none;
+    height: 100%;
+    object-fit: contain;
+    object-position: 0 50%;
+  }
+}
+.hero__canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 1.2s ease;
+  transition: opacity 280ms ease;
   &.is-on { opacity: 1; }
+  &.is-instant { transition: none; }
 }
-.hero__content { z-index: 1; }
-.hero__media::after {
-  // fade the photo's bottom edge into the page colour so the overlap reads as one surface
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  height: 40%;
-  background: linear-gradient(rgb(4 16 25 / 0), var(--dc-abyss-950));
-  pointer-events: none;
+.hero__content {
+  position: relative;
+  z-index: 1;
+  padding-bottom: var(--space-xl);
 }
 .hero__title {
   max-width: 11em;
@@ -403,40 +415,102 @@ main:focus { outline: none; }
   gap: var(--space-s);
   margin-top: var(--space-l);
 }
+.hero__motion {
+  position: absolute;
+  z-index: 2;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 1px solid rgb(185 216 220 / 0.55);
+  border-radius: 999px;
+  background: rgb(4 16 25 / 0.72);
+  color: var(--dc-mist-100);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  &[hidden] { display: none; }
+  &:hover { border-color: var(--dc-mist-100); }
+}
+.hero__motion-icon { fill: currentColor; }
+.i-play,
+.motion-paused .i-pause { display: none; }
+.motion-paused .i-play { display: inline; }
+.hero__motion-label { // phones: the icon alone; the words stay as the button's name
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
 
-// M3-C1: short phones (375 x 667 is the target): both hero buttons above the fold, by layout only.
-// The photo is cut lower (cover, the station dome kept), the type steps down one size, the gaps tighten.
+// the scroll story, only where the whole text block fits the pinned screen
+@media (min-height: 40em), (min-width: 64em) and (min-height: 37em) {
+  .hero-scroll .hero { height: 220svh; }
+  .hero-scroll .hero__pin { position: sticky; top: 0; }
+}
+
+// short phones (375 x 667 is the target): both hero buttons above the fold, by layout only
 @media (max-width: 47.99em) and (max-height: 47.5em) {
-  .hero__media img { aspect-ratio: auto; height: 54svh; min-height: 17rem; object-position: 50% 30%; }
-  .hero__content { margin-top: -3.5rem; padding-bottom: var(--space-l); }
+  .hero__content { padding-bottom: 1.25rem; }
   .hero__title { font-size: 2.25rem; }
   .hero__lead { margin-top: var(--space-s); font-size: 1rem; line-height: 1.5; }
   .hero__actions { margin-top: var(--space-m); gap: 0.5rem; }
 }
 
 @media (min-width: 48em) {
-  .hero__media img { aspect-ratio: 1577 / 887; }
-  .hero__media::after { height: 30%; }
-  .hero__content { margin-top: -3rem; }
+  .hero__still img { width: 100%; object-position: 50% 50%; }
 }
 
-// desktop: the headline lives in the photo's dark left third
-@media (min-width: 64em) {
-  .hero { display: grid; }
-  .hero__media,
-  .hero__content { grid-area: 1 / 1; }
-  .hero__media img { max-height: 100svh; min-height: 36rem; }
-  .hero__media::after { height: 18%; }
-  // The text block sits low on the page grid, so the headline passes under the submersible
-  // (at about 36 % of the image width and 30 % of its height) instead of running into it.
-  .hero__content {
-    align-self: end;
-    margin-top: 0;
-    padding-top: 7rem;
-    padding-bottom: clamp(3rem, 8vh, 6.5rem);
+// text left, stage right: desktop, and wide but low windows (landscape phones, tablets, zoomed pages)
+@media (min-width: 64em), (min-width: 48em) and (max-height: 37em) {
+  .hero__pin {
+    --text-w: max(24rem, min(28vw, 35rem));
+    --edge: max(var(--gutter), var(--gauge-room), calc((100vw - var(--wrap-max)) / 2));
+    justify-content: flex-end;
+    background: radial-gradient(48% 51% at 68% 48%, #0B2C40, rgb(11 44 64 / 0)) var(--zone-hadal);
   }
+  .hero__still {
+    position: absolute;
+    top: 4.5rem;
+    bottom: 3.25rem;
+    left: calc(var(--edge) + var(--text-w) + 0.75rem);
+    right: max(1rem, var(--gauge-room));
+    min-height: 0;
+  }
+  .hero__content { padding-top: 2.5rem; padding-bottom: clamp(2rem, 8vh, 6.5rem); }
   .hero__title { max-width: 7.8em; font-size: clamp(2.5rem, 3.6vw, 4.5rem); }
   .hero__lead { max-width: 27em; width: 30vw; min-width: 24rem; }
+  .hero__motion { padding: 0 1rem 0 0.625rem; }
+  .hero__motion-label { position: static; width: auto; height: auto; clip: auto; }
+}
+
+// ---------- Station photo band ----------
+// Rises out of the hero's dark and goes over into the light "Meist" section, so there is no cut on either side.
+.station-band {
+  position: relative;
+  display: block;
+  background: var(--zone-hadal);
+  img { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; object-position: 100% 50%; }
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to top, #EAF4F4 0, rgb(234 244 244 / 0.86) 5%, rgb(234 244 244 / 0.55) 12%, rgb(234 244 244 / 0.24) 20%, rgb(234 244 244 / 0.07) 28%, rgb(234 244 244 / 0) 36%),
+      linear-gradient(#041019 0, rgb(4 16 25 / 0.8) 9%, rgb(4 16 25 / 0.35) 22%, rgb(4 16 25 / 0) 38%);
+    pointer-events: none;
+  }
+}
+@media (min-width: 48em) {
+  .station-band img { aspect-ratio: 2.1; object-position: 50% 42%; }
 }
 
 // ---------- Zones (the descent) ----------
