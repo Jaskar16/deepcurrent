@@ -23,16 +23,11 @@
           <li><a class="btn btn--outline" href="/kontakt/">Kontakt</a></li>
         </ul>
       </div>
-      <figure class="mascot mascot--lost">
-        {{!-- M3-C2: light disc behind the navy mascot so it reads on the abyss surface --}}
-        <span class="mascot-disc">
-        <picture>
-          <source type="image/avif" srcset="/images/06-mascot-seahorse-240.avif 240w, /images/06-mascot-seahorse-480.avif 480w" sizes="6rem">
-          <source type="image/webp" srcset="/images/06-mascot-seahorse-240.webp 240w, /images/06-mascot-seahorse-480.webp 480w" sizes="6rem">
-          <img src="/images/06-mascot-seahorse-240.png" width="240" height="481" alt="" decoding="async">
-        </picture>
-        </span>
+      {{!-- M3-E: the dot seahorse drifts apart in the current and finds its way back (src/js/dot-seahorse.js, "lost") --}}
+      <figure class="mascot mascot--lost" data-dots="lost">
+        {{> dot-seahorse phone="7rem" wide="(min-width: 75em) 16rem, 7rem" }}
         <figcaption>„Isegi merihobu eksib vahel hoovusega ära.”</figcaption>
+        {{> motion-button }}
       </figure>
     </div>
   </main>
