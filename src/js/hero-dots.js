@@ -27,6 +27,14 @@ const PING = { period: 5.6, travel: 3.6, start: 1.25 }; // s; the still shows th
 const NOISE = /* glsl */ `
   vec2 current(vec2 p, float t) { // a cheap swirling field
     return vec2(sin(p.y * 3.1 + t * 0.7) + 0.5 * sin(p.y * 7.3 - p.x * 2.0 + t), cos(p.x * 2.7 - t * 0.6) + 0.5 * cos(p.x * 6.1 + p.y * 3.0 + t * 1.1));
+  }
+  // M3-D2: a flow field without sources or sinks (the curl of a stream function), so dots circle in eddies
+  // like water instead of bunching up. psi = sin(1.7x + t) sin(1.3y - 0.8t) + 0.5 sin(3.1x - 2.3y + 1.3t)
+  vec2 curl(vec2 p, float t) {
+    float a = p.x * 1.7 + t, b = p.y * 1.3 - t * 0.8, c = p.x * 3.1 - p.y * 2.3 + t * 1.3;
+    float dx = 1.7 * cos(a) * sin(b) + 1.55 * cos(c);
+    float dy = 1.3 * sin(a) * cos(b) - 1.15 * cos(c);
+    return vec2(dy, -dx);
   }`;
 const PUSH = /* glsl */ `
   uniform vec4 uPush[4]; // x, y (px), strength, radius
@@ -85,7 +93,21 @@ const DOT_VERT = /* glsl */ `
     float a = turn(uMorph.x, aRnd.x), b = turn(uMorph.y, aRnd.y);
     vec2 q = mix(mix(sub, sea, a), name, b);
     float loose = 4.0 * (a * (1.0 - a) * (1.0 - b) + b * (1.0 - b)); // 1 half way between two shapes
-    q += current(q / uSub.z + aRnd.z * 0.8, uTime * 0.5) * loose * uSub.z * (0.10 + 0.22 * aRnd.z);
+    // Between shapes each dot is carried through the flow field: four small steps, each read where the last one
+    // ended, and the field turns as the morph goes on, so the paths curl like a current instead of running straight.
+    // While a shape holds, loose = 0 and nothing moves.
+    if (loose > 0.001) {
+      vec2 u = q / uSub.z;
+      float phase = uTime * 0.2 + (a + b) * 2.4 + aRnd.z * 0.5;
+      float stepLen = loose * (0.035 + 0.035 * aRnd.x);
+      for (int i = 0; i < 6; i++) u += curl(u * 1.7, phase + float(i) * 0.3) * stepLen;
+      // and the whole cloud turns in one big eddy, faster near its middle, so it winds into spiral arms
+      vec2 c0 = mix(mix(uSub.xy, uSea.xy, a), uLogo.xy, b) / uSub.z;
+      vec2 d = u - c0;
+      float turnA = loose * (1.5 + 0.7 * aRnd.y) * exp(-length(d) * 0.5);
+      u = c0 + mat2(cos(turnA), sin(turnA), -sin(turnA), cos(turnA)) * d;
+      q = u * uSub.z;
+    }
     q += current(aRnd.xy * 40.0, uTime * 1.6) * uSub.z * mix(0.0022, 0.0009, b);
     q += pushed(q, aRnd.z);
     vC = mix(mix(vec4(aSubC.rgb, aS), vec4(aSeaC.rgb, aW), a), vec4(aLogoC.rgb, aL), b);
