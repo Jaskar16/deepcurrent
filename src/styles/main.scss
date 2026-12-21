@@ -693,6 +693,52 @@ main:focus { outline: none; }
 }
 .mascot .mascot-disc img { width: auto; height: calc(var(--disc, 6rem) * 0.8); }
 
+// ---------- Dot seahorse (M3-E: donate block, 404) ----------
+// The stage holds the still picture and, while the dots run, the page's shared canvas over it (same box, same pose).
+.dots__stage { position: absolute; display: block; }
+.dots__still {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transition: opacity 280ms ease;
+  &.is-replaced { opacity: 0; visibility: hidden; transition: opacity 280ms ease, visibility 0s 280ms; }
+  img { width: 100%; max-width: none; height: 100%; object-fit: contain; }
+}
+.dots__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 280ms ease;
+  &.is-on { opacity: 1; }
+  &.is-instant { transition: none; }
+}
+.dots__motion { // the hero's pause button, small: icon only, the words stay its name
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid rgb(185 216 220 / 0.55);
+  border-radius: 999px;
+  background: rgb(4 16 25 / 0.72);
+  color: var(--dc-mist-100);
+  cursor: pointer;
+  &[hidden] { display: none; }
+  &:hover { border-color: var(--dc-mist-100); }
+}
+.dots__motion-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 // ---------- Expedition cards ----------
 .exp-grid {
   display: grid;
@@ -957,13 +1003,34 @@ main:focus { outline: none; }
   .btn { grid-area: cta; }
   .donate__floor { grid-area: floor; }
 }
-.donate__mascot { grid-area: mascot; justify-self: end; .mascot-disc { --disc: 5.5rem; } }
+.donate .dots__motion { grid-area: cta; justify-self: end; }
+// M3-E: the dot seahorse. Its box keeps the old mascot's size (5.5rem, phones and tablets) or the rows' height
+// (desktop), so nothing else moves; the picture reaches up into the block's top padding.
+.donate__mascot {
+  grid-area: mascot;
+  justify-self: end;
+  position: relative;
+  width: 5.5rem;
+  height: 5.5rem;
+  .dots__stage { inset: auto 0 0 auto; width: 100%; height: 7.75rem; }
+}
+@media (min-width: 48em) {
+  .donate__mascot .dots__stage { width: 7rem; height: 9.5rem; }
+}
 @media (min-width: 64em) {
   .donate__inner {
     grid-template-areas: 'title mascot' 'text mascot' 'cta mascot' 'floor floor';
     column-gap: var(--space-2xl);
   }
-  .donate__mascot { margin-right: var(--space-xl); .mascot-disc { --disc: clamp(12rem, 6rem + 8vw, 16rem); } }
+  .donate__mascot {
+    align-self: stretch;
+    width: clamp(16rem, 24vw, 26rem);
+    height: auto;
+    margin-right: var(--space-l);
+    .dots__stage { inset: calc(var(--space-section) * -0.9) 0 calc(var(--space-xl) * -0.6); width: auto; height: auto; }
+  }
+  // beside the seahorse: the stage's bottom right corner (the script keeps the dots away from it, as in the hero)
+  .donate .dots__motion { grid-area: mascot; align-self: end; margin: 0 var(--space-l) calc(var(--space-xl) * -0.6) 0; }
 }
 .donate h2 { font-size: var(--step-display); letter-spacing: -0.03em; }
 .donate__text { max-width: 30em; color: var(--dc-mist-300); font-size: 1.125rem; }
@@ -1817,13 +1884,29 @@ input[type='radio'] {
 }
 .lost .page-lead { color: var(--dc-mist-300); }
 .lost__links { display: flex; flex-wrap: wrap; gap: var(--space-s); margin: var(--space-l) 0 0; padding: 0; list-style: none; }
-.mascot--lost {
+.mascot--lost { // M3-E: dot seahorse on the left, the quote and the pause button beside it
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'stage cap' 'stage btn';
+  align-content: center;
   align-items: center;
-  .mascot-disc { --disc: 6.5rem; flex: none; }
-  figcaption { color: var(--dc-mist-300); }
+  column-gap: var(--space-m);
+  row-gap: var(--space-xs);
+  .dots__stage { grid-area: stage; position: relative; width: 7rem; height: 10rem; }
+  figcaption { grid-area: cap; align-self: end; color: var(--dc-mist-300); }
+  .dots__motion { grid-area: btn; align-self: start; }
 }
-@media (min-width: 48em) {
-  .mascot--lost .mascot-disc { --disc: 7.5rem; }
+@media (min-width: 75em) { // wide screens: the seahorse fills the space to the right of the text
+  .lost__inner { grid-template-columns: minmax(0, 48rem) minmax(0, 1fr); align-items: center; }
+  .mascot--lost {
+    grid-template-columns: auto;
+    grid-template-areas: 'stage' 'cap' 'btn';
+    justify-items: center;
+    justify-self: stretch;
+    text-align: center;
+    .dots__stage { width: 16rem; height: 22rem; }
+    figcaption { align-self: auto; }
+  }
 }
 
 // ---------- Reduced motion ----------

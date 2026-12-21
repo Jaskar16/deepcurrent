@@ -159,15 +159,10 @@
         <h2 id="anneta-title">Iga proov loeb</h2>
         <p class="donate__text">25 eurost piisab, et üks süvamere isend saaks pildistatud ja kirjeldatud.</p>
         <a class="btn btn--coral" href="/registreerimine/#annetus">Anneta</a>
-        {{!-- M3-C2: the mascot on a light disc (a lamp in the dark) fills the right side; decorative, smaller than in "Meist" --}}
-        <div class="donate__mascot" aria-hidden="true">
-          <span class="mascot-disc">
-            <picture>
-              <source type="image/avif" srcset="/images/06-mascot-seahorse-240.avif 240w, /images/06-mascot-seahorse-480.avif 480w" sizes="(min-width: 64em) 6.5rem, 3.25rem">
-              <source type="image/webp" srcset="/images/06-mascot-seahorse-240.webp 240w, /images/06-mascot-seahorse-480.webp 480w" sizes="(min-width: 64em) 6.5rem, 3.25rem">
-              <img src="/images/06-mascot-seahorse-240.png" width="240" height="481" alt="" loading="lazy" decoding="async">
-            </picture>
-          </span>
+        {{> motion-button }}
+        {{!-- M3-E: the dot seahorse fills the right side (phones: the heading row, as the mascot did); pushed by the pointer --}}
+        <div class="donate__mascot" data-dots="donate">
+          {{> dot-seahorse phone="5.5rem" wide="(min-width: 64em) 20rem, 7rem" }}
         </div>
         <p class="donate__floor">Ookeani sügavaim koht on peaaegu 11&nbsp;000 meetri sügavusel.</p>
       </div>
