@@ -11,7 +11,7 @@
 // - Paused when the hero is offscreen (IntersectionObserver) or the tab is hidden.
 // - Watchdog: after a 2 s warm-up, two 2-second windows in a row under 30 fps remove the effect.
 // - Test hooks: ?freeze draws ONE deterministic frame (seeded random, pulse at a fixed phase, no loop);
-//   ?freeze=0.2 .. 0.9 sets the pulse phase; ?sonar-slow adds 60 ms of busy work per frame (watchdog proof).
+//   ?freeze=0.05 .. 0.95 sets the pulse phase; ?sonar-slow adds 60 ms of busy work per frame (watchdog proof).
 //   window.__sonar = { frames, state } for the tests (frames = frames drawn).
 
 const TURQ = [43, 196, 184]; // turquoise-500
@@ -51,7 +51,11 @@ function sprite(rgb, size) {
   return c;
 }
 
-export function startHeroSonar(hero) {
+// Give the main thread back between the setup steps, so the start is several short tasks, not one long one
+// (Lighthouse M3-C1 first run: one 274 ms simulated long task, mobile TBT 62 -> 217 ms).
+const yieldTask = () => new Promise((r) => (window.scheduler && scheduler.yield ? scheduler.yield().then(r) : setTimeout(r, 0)));
+
+export async function startHeroSonar(hero) {
   const params = new URLSearchParams(location.search);
   const freeze = params.has('freeze');
   const freezePhase = Math.min(0.95, Math.max(0.05, parseFloat(params.get('freeze')) || 0.42));
@@ -65,9 +69,12 @@ export function startHeroSonar(hero) {
   canvas.className = 'hero__sonar';
   canvas.setAttribute('aria-hidden', 'true');
   hero.querySelector('.hero__media').after(canvas);
+  await yieldTask();
   const ctx = canvas.getContext('2d');
+  await yieldTask();
   const dotSnow = sprite(SNOW.join(','), 32);
   const dotTurq = sprite(TURQ.join(','), 32);
+  await yieldTask();
 
   const stats = { frames: 0, state: 'running' };
   window.__sonar = stats;
@@ -178,6 +185,7 @@ export function startHeroSonar(hero) {
     const dt = dtOverride ?? Math.min(0.05, (now - last) / 1000);
     last = now;
     const t = (now - t0) / 1000;
+    const cost0 = performance.now();
     if (slow) { const until = performance.now() + 60; while (performance.now() < until) { /* test hook: forced low fps */ } }
 
     ctx.clearRect(0, 0, W, H);
@@ -229,6 +237,9 @@ export function startHeroSonar(hero) {
     ctx.globalAlpha = 1;
     if (pg) drawArcs(pg);
     stats.frames++;
+    const cost = performance.now() - cost0; // JS time of this frame (drawing calls included), for the tests
+    stats.costMs = stats.costMs ? stats.costMs * 0.95 + cost * 0.05 : cost;
+    stats.maxCostMs = Math.max(stats.maxCostMs || 0, cost);
 
     // watchdog (not in freeze mode)
     if (!freeze) {
@@ -294,6 +305,7 @@ export function startHeroSonar(hero) {
   }
 
   layout();
+  await yieldTask();
   window.addEventListener('resize', onResize, { passive: true });
   rmq.addEventListener('change', onRm);
   if (freeze) {

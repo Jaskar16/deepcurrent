@@ -164,7 +164,12 @@ function initHeroSonar() {
   const go = () => import('./hero-sonar.js').then((m) => {
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) m.startHeroSonar(hero);
   }).catch(() => { /* decorative: the static hero stays */ });
-  const idle = () => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 600));
+  // Start 2.5 s after load (then at the next idle moment): the loading phase stays free of animation work.
+  // Lighthouse M3-C1: starting at the first idle moment cost mobile TBT 48 -> 374 ms (median of 5, interleaved),
+  // because the frame loop ran inside the load window. The photo is complete on its own; the snow fades in after.
+  // ?freeze (screenshots/tests) starts at once.
+  const freeze = new URLSearchParams(location.search).has('freeze');
+  const idle = () => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 2000 }) : go()), freeze ? 0 : 2500);
   if (document.readyState === 'complete') idle(); else window.addEventListener('load', idle, { once: true });
 }
 
