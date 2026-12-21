@@ -218,7 +218,10 @@ export async function startHeroDots(hero) {
   const content = hero.querySelector('.hero__content');
   const button = hero.querySelector('.hero__motion');
   const gauge = document.querySelector('.gauge');
-  const kind = matchMedia('(max-width: 47.99em)').matches ? 'phone' : 'wide';
+  // Phones in either orientation get the phone dot count, so turning the phone never needs a new canvas.
+  // (The pin and the morph follow the CSS pin query by themselves: unpinned, `travel` is 0 and the shape stays the sub.)
+  const kind = matchMedia('(max-width: 47.99em), (max-height: 31.99em) and (pointer: coarse)').matches ? 'phone' : 'wide';
+  const header = document.querySelector('.site-header');
   const N = COUNT[kind];
   const stats = { state: 'loading', frames: 0, count: N, snow: SNOW[kind], arcs: ARC_DOTS[kind], jsMs: 0, morph: 0, dpr: 1 };
   window.__hero = stats;
@@ -308,10 +311,13 @@ export async function startHeroDots(hero) {
     const x0 = Math.max(20, left);
     const vw = Math.min(left + st.width, gaugeX ? gaugeX - 28 : box.width - 20) - x0;
     const cx = x0 + vw / 2;
-    // text below the stage (phones, tablets): use the room the header leaves when it has scrolled away, and end above the title
+    // M3-D2: the header stays on screen while the hero is pinned, so the shapes start below its logo and buttons.
+    // Text below the stage (phones, tablets): the shapes end above the title.
     const stacked = left < 1;
-    const y0 = stacked ? 20 : top;
-    const vh = top + st.height - (stacked ? 32 : 0) - y0;
+    const hb = header ? Math.max(...[...header.querySelectorAll('.logo, .menu-toggle, .site-nav')].filter((e) => getComputedStyle(e).position === 'static').map((e) => e.getBoundingClientRect()).filter((r) => r.height).map((r) => r.bottom - header.getBoundingClientRect().top)) + 10 : 20;
+    const y0 = Math.max(stacked ? 20 : top, hb);
+    const titleTop = content.firstElementChild.getBoundingClientRect().top - box.top;
+    const vh = (stacked ? Math.min(top + st.height, titleTop - 14) : top + st.height) - y0;
     const cy = y0 + vh / 2;
     const seaH = Math.min(vh * 0.96, (vw / SEA_ASPECT) * 0.96, S * 2.75);
     const logoW = Math.min(vw * (gaugeX ? 0.92 : 1), vh * LOGO_ASPECT, 900);

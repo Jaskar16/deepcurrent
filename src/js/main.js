@@ -166,8 +166,27 @@ function initHero() {
   if (document.readyState === 'complete') loaded(); else addEventListener('load', loaded, { once: true });
 }
 
+// M3-D2: the header is fixed while the hero is pinned (CSS, .hero-scroll + the pin query). At the hero's end it is
+// released: absolute at the place where it is at that moment, so it scrolls away with the hero. No per-frame work:
+// one IntersectionObserver whose top edge is the header's bottom.
+function initHeader() {
+  const header = document.querySelector('.site-header--overlay');
+  const hero = document.querySelector('.hero');
+  if (!header || !hero || !document.documentElement.classList.contains('hero-scroll')) return;
+  let io;
+  const watch = () => {
+    header.style.setProperty('--header-release', `${Math.round(hero.getBoundingClientRect().bottom + scrollY - header.offsetHeight)}px`);
+    io?.disconnect();
+    io = new IntersectionObserver(([e]) => header.classList.toggle('is-released', !e.isIntersecting && e.boundingClientRect.top < 0), { rootMargin: `-${header.offsetHeight}px 0px 0px 0px` });
+    io.observe(hero);
+  };
+  watch();
+  new ResizeObserver(watch).observe(hero);
+}
+
 restoreMotion();
 initMenu();
+initHeader();
 initSlider();
 initGauge();
 initFilters();
