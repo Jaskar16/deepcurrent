@@ -1895,6 +1895,7 @@ input[type='radio'] {
   .dots__stage { grid-area: stage; position: relative; width: 7rem; height: 10rem; }
   figcaption { grid-area: cap; align-self: end; color: var(--dc-mist-300); }
   .dots__motion { grid-area: btn; align-self: start; }
+  .dots__motion[hidden] { display: inline-flex; visibility: hidden; } // its row is kept, so the caption never moves (CLS 0)
 }
 @media (min-width: 75em) { // wide screens: the seahorse fills the space to the right of the text
   .lost__inner { grid-template-columns: minmax(0, 48rem) minmax(0, 1fr); align-items: center; }
