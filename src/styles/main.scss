@@ -373,11 +373,10 @@ main:focus { outline: none; }
   img {
     position: absolute;
     inset: 0;
-    width: 116%; // phones: the submarine larger, its sonar runs off the right edge
+    width: 100%;
     max-width: none;
     height: 100%;
     object-fit: contain;
-    object-position: 0 50%;
   }
 }
 .hero__canvas {
@@ -465,8 +464,9 @@ main:focus { outline: none; }
   .hero__actions { margin-top: var(--space-m); gap: 0.5rem; }
 }
 
-@media (min-width: 48em) {
-  .hero__still img { width: 100%; object-position: 50% 50%; }
+// upright phones: the submarine larger, its sonar runs off the right edge
+@media (max-width: 47.99em) and (orientation: portrait) {
+  .hero__still img { width: 116%; object-position: 0 50%; }
 }
 
 // text left, stage right: desktop, and wide but low windows (landscape phones, tablets, zoomed pages)

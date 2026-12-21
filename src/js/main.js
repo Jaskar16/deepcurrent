@@ -146,7 +146,7 @@ function initGauge() {
 // three.js is a lazy chunk, off the loading path: it starts HERO_DELAY ms after load, or at once with the first
 // scroll, pointer or touch. Nothing is requested under reduced motion or Save-Data: the still picture is the hero then
 // (the head script made the same choice for the hero's height before first paint).
-const HERO_DELAY = 1500;
+const HERO_DELAY = 500; // measured, Lighthouse mobile median of 3: 0 ms = 74, 500 ms = 98, 1500 ms = 98
 function initHero() {
   const hero = document.querySelector('.hero');
   if (!hero || !document.documentElement.classList.contains('hero-scroll')) return;

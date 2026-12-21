@@ -220,7 +220,7 @@ export async function startHeroDots(hero) {
   const gauge = document.querySelector('.gauge');
   const kind = matchMedia('(max-width: 47.99em)').matches ? 'phone' : 'wide';
   const N = COUNT[kind];
-  const stats = { state: 'loading', frames: 0, count: N, snow: SNOW[kind], arcs: ARC_DOTS[kind], jsMs: 0, morph: 0, dpr: 1, gpu: '' };
+  const stats = { state: 'loading', frames: 0, count: N, snow: SNOW[kind], arcs: ARC_DOTS[kind], jsMs: 0, morph: 0, dpr: 1 };
   window.__hero = stats;
 
   const canvas = document.createElement('canvas');
@@ -228,13 +228,9 @@ export async function startHeroDots(hero) {
   canvas.setAttribute('aria-hidden', 'true');
 
   // ---------- renderer first: without WebGL nothing else is worth doing ----------
-  let renderer;
-  try {
-    renderer = new WebGLRenderer({ canvas, alpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: freeze });
-  } catch {
-    stats.state = 'no-webgl';
-    return; // the still picture stays
-  }
+  const context = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, preserveDrawingBuffer: freeze });
+  if (!context) { stats.state = 'no-webgl'; return; } // the still picture stays
+  const renderer = new WebGLRenderer({ canvas, context, alpha: true });
   let broken = false;
   renderer.debug.onShaderError = () => { broken = true; };
   renderer.setClearColor(0x000000, 0);
@@ -312,9 +308,13 @@ export async function startHeroDots(hero) {
     const x0 = Math.max(20, left);
     const vw = Math.min(left + st.width, gaugeX ? gaugeX - 28 : box.width - 20) - x0;
     const cx = x0 + vw / 2;
-    const cy = top + st.height / 2;
-    const seaH = Math.min(st.height * 0.94, (vw / SEA_ASPECT) * 0.96, S * 2.75);
-    const logoW = Math.min(vw * (gaugeX ? 0.92 : 1), st.height * LOGO_ASPECT, 900);
+    // text below the stage (phones, tablets): use the room the header leaves when it has scrolled away, and end above the title
+    const stacked = left < 1;
+    const y0 = stacked ? 20 : top;
+    const vh = top + st.height - (stacked ? 32 : 0) - y0;
+    const cy = y0 + vh / 2;
+    const seaH = Math.min(vh * 0.96, (vw / SEA_ASPECT) * 0.96, S * 2.75);
+    const logoW = Math.min(vw * (gaugeX ? 0.92 : 1), vh * LOGO_ASPECT, 900);
     dots.uSea.value.set(cx, cy, seaH);
     dots.uLogo.value.set(cx, cy, logoW);
     const per = Math.sqrt(24000 / N); // fewer dots: each a little larger, same coverage
@@ -479,16 +479,15 @@ export async function startHeroDots(hero) {
   };
   const ask = () => { if (!raf && alive && seen && !document.hidden) raf = requestAnimationFrame(frame); };
   const sleep = () => { cancelAnimationFrame(raf); raf = 0; };
-  const wake = () => { last = 0; windowMs = 0; windowFrames = 0; ask(); };
+  const wake = () => { readScroll(); last = 0; windowMs = 0; windowFrames = 0; ask(); };
 
   layout();
   morph = morphAt(progress); // reloaded half way down: start in that shape, no replay
-  await renderer.compileAsync(scene, camera);
+  // shaders compile in the background where the browser can (Firefox can't)
+  if (context.getExtension('KHR_parallel_shader_compile')) await renderer.compileAsync(scene, camera);
   draw();
-  if (broken || renderer.getContext().isContextLost()) { renderer.dispose(); stats.state = 'no-webgl'; return; }
+  if (broken || context.isContextLost()) { renderer.dispose(); stats.state = 'no-webgl'; return; }
   pin.append(canvas);
-  const info = renderer.getContext().getExtension('WEBGL_debug_renderer_info');
-  stats.gpu = info ? renderer.getContext().getParameter(info.UNMASKED_RENDERER_WEBGL) : '';
   // Swap: the canvas (same pose as the still, clock standing) fades in over it; only then the still goes.
   requestAnimationFrame(() => {
     canvas.classList.add('is-on');
