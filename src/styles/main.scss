@@ -1991,6 +1991,7 @@ input[type='radio'] {
 // List row photo <-> first photo of the detail page. partials/photo-head.hbs switches it on and names the photo.
 // Both photos are the same 16:9 crop, so they lie on top of each other without a fade: no ghosting, and while the larger
 // file is still loading the smaller one shows. The corners are cut on the moving box, so they stay round and unstretched.
+::view-transition { background: var(--zone-sun); } // behind the page fade: both pages are light, the body is dark and would show through
 ::view-transition-group(.expedition-photo) {
   overflow: clip;
   border-radius: var(--radius);
