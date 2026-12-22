@@ -195,8 +195,8 @@ function initDots() {
 function initHeader() {
   const header = document.querySelector('.site-header--overlay');
   const hero = document.querySelector('.hero');
-  if (!header || !hero || !document.documentElement.classList.contains('hero-scroll')) return;
-  const pin = hero.querySelector('.hero__pin');
+  const pin = hero?.querySelector('.hero__pin');
+  if (!header || !pin || !document.documentElement.classList.contains('hero-scroll')) return;
   let io;
   // M3-F: the header's dark bar (--cover, CSS) is fully on from the scroll position where the pinned block starts to move
   // up under the fixed header (from then on the logo dots, the title and the buttons pass under it), with 24 px to spare
