@@ -1987,6 +1987,28 @@ input[type='radio'] {
   }
 }
 
+// ---------- Photo transition (M3-G4) ----------
+// List row photo <-> first photo of the detail page. partials/photo-head.hbs switches it on and names the photo and the header.
+// Both photos are the same 16:9 crop, so they lie on top of each other without a fade: no ghosting, and while the larger
+// file is still loading the smaller one shows. The corners are cut on the moving box, so they stay round and unstretched.
+::view-transition-group(.expedition-photo) {
+  overflow: clip;
+  border-radius: var(--radius);
+  animation-duration: 450ms;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+}
+::view-transition-old(.expedition-photo),
+::view-transition-new(.expedition-photo) {
+  animation: none;
+  height: 100%;
+  object-fit: cover;
+}
+// While the header fades in or out on its own, the page picture has a hole where it was: page colour there, not the dark body.
+.photo-moving .page-light { background: var(--zone-sun); }
+::view-transition-old(.expedition-photo):only-child,
+::view-transition-new(.expedition-photo):only-child { animation: revert; } // no partner on the other page: the browser's own fade
+::view-transition-group(site-header) { z-index: 1; } // the photo passes under the header, never over its words
+
 // ---------- Reduced motion ----------
 @media (prefers-reduced-motion: reduce) {
   *,

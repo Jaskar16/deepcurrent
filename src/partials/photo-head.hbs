@@ -1,0 +1,42 @@
+  {{!-- M3-G4: the expedition photo grows from its list row into the detail page and back (cross-document view transition).
+       Only in the heads of the list and the detail pages, so no other page of the site takes part. Styles: main.scss "Photo transition".
+       The script only names the one photo that travels and skips every other navigation. A browser without support loads the page as always. --}}
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>
+    (function () {
+      var PAGE = /^\/ekspeditsioonid\/(?:([^\/]+)\/)?(?:index\.html)?$/, KEY = 'dc-photo';
+      var slugOf = function (url) { var m = url && PAGE.exec(new URL(url, location).pathname); return m ? m[1] || '' : null; };
+      // names the photo of this expedition on this page, and the header above it; false when the photo is nowhere near the screen
+      function name(slug, vt) {
+        var link = document.querySelector('.exp-row a[href="/ekspeditsioonid/' + slug + '/"]');
+        var img = link ? link.closest('.exp-row').querySelector('.exp-row__media img') : document.querySelector('[data-carousel-slide] img');
+        var r = img && img.getBoundingClientRect(), h = innerHeight;
+        if (!r || !r.width || r.right <= 1 || r.left >= innerWidth - 1 || r.bottom < -h / 2 || r.top > h) return false;
+        var head = document.querySelector('.site-header'), top = head.getBoundingClientRect().bottom > 0;
+        img.style.viewTransitionName = 'expedition-' + slug;
+        img.style.viewTransitionClass = 'expedition-photo';
+        if (top) head.style.viewTransitionName = 'site-header';
+        document.documentElement.classList.add('photo-moving');
+        var clear = function () { document.documentElement.classList.remove('photo-moving'); img.style.viewTransitionName = img.style.viewTransitionClass = head.style.viewTransitionName = ''; };
+        vt.finished.then(clear, clear); // a page kept for Back must not come back with old names
+        return true;
+      }
+      function start(vt, slug) {
+        vt.ready.catch(function () {}); // a skipped transition is a plain page load, not an error
+        if (!slug || !name(slug, vt)) { vt.skipTransition(); return false; }
+        return true;
+      }
+      addEventListener('pageswap', function (e) {
+        if (!e.viewTransition) return;
+        var to = e.activation && slugOf(e.activation.entry.url), here = slugOf(location.href);
+        var slug = to !== null && !to !== !here ? to || here : ''; // list <-> detail only
+        try { if (start(e.viewTransition, slug)) sessionStorage.setItem(KEY, slug); } catch (err) { e.viewTransition.skipTransition(); }
+      });
+      addEventListener('pagereveal', function (e) {
+        if (!e.viewTransition) return;
+        var slug = '';
+        try { slug = sessionStorage.getItem(KEY); sessionStorage.removeItem(KEY); } catch (err) {}
+        start(e.viewTransition, slug);
+      });
+    })();
+  </script>
