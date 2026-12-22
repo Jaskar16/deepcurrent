@@ -21,6 +21,8 @@ export function joinGl(owner, { freeze = false } = {}) {
     gl = { canvas, context, renderer, owners: new Set(), current: null };
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
+      // M3-F: our own forceContextLoss() in leaveGl() fires this after gl is gone (WebKit): nobody to tell then
+      if (!gl || gl.canvas !== canvas) return;
       const all = [...gl.owners];
       all.forEach((o) => o.lost());
     });
