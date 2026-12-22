@@ -3,6 +3,7 @@
 // All random numbers are seeded, so the shape is identical on every load and in the still picture.
 import seahorseSvg from '../shapes/seahorse.svg?raw';
 import logoSvg from '../shapes/logo-stacked.svg?raw';
+import { SEA, LOGO } from './dot-palette.js'; // C1: seahorse + logo palette (the submarine keeps the colours below)
 
 const MIST = [234, 244, 244]; // mist-100 #EAF4F4
 const TURQ = [43, 196, 184]; // turquoise-500 #2BC4B8
@@ -227,7 +228,7 @@ export async function seahorse(count) {
     const g = Math.hypot(gx, gy) || 1;
     const side = R() < 0.72 ? 1 : -1; // most dots on the near side
     const z = side * 0.085 * Math.sqrt(Math.max(0, 1 - (1 - bulge) ** 2));
-    const col = edge ? MIST : R() < 0.24 ? LIGHT : MIST;
+    const col = edge ? SEA.edge : R() < 0.24 ? SEA.accent : SEA.body; // same R() calls as before, so the dots stay in place
     o.add((x - w / 2) / h + (R() - 0.5) * 0.002, (h / 2 - y) / h + (R() - 0.5) * 0.002, edge ? 0 : z, (-gx / g) * (1 - nz), (gy / g) * (1 - nz), side * Math.max(0.05, nz), col, edge ? 1 : 0.62, edge ? 1.05 : 0.95);
   });
   return o;
@@ -243,7 +244,8 @@ export async function logo(count, scale) {
   const put = (alphaFill, size) => (x, y, edge) => {
     const i = (Math.floor(y) * w + Math.floor(x)) * 4;
     const turq = d[i] < 140;
-    o.add((x - w / 2) / w, (h / 2 - y) / w, turq ? 0.001 : 0, 0, 0, 1, turq ? TURQ : MIST, edge ? 1 : alphaFill, size);
+    const col = turq ? LOGO.arcs : y < split ? LOGO.emblem : LOGO.name;
+    o.add((x - w / 2) / w, (h / 2 - y) / w, turq ? 0.001 : 0, 0, 0, 1, col, edge ? 1 : alphaFill, size);
   };
   const arcs = Math.round(count * 0.09);
   const text = Math.round(count * 0.6);
