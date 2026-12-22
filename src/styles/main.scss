@@ -41,6 +41,9 @@
 
 :root {
   @include t.dc-color-tokens;
+  // M3-F: the site draws its own dark and light surfaces; "only" tells Safari (Adaptive Dark Mode) and other browsers
+  // never to auto-darken it (WebKit blog 18541). Same value as the color-scheme meta in every page head.
+  color-scheme: light only;
 
   // Zone surfaces: the page is a descent, one surface per ocean zone (copy-et.md section 9).
   --zone-sun: var(--dc-mist-100);      // 0–200 m
