@@ -477,6 +477,14 @@ main:focus { outline: none; }
   .hero__pin { --hero-reserve: 5.5rem; }
   .hero__still { min-height: 7rem; margin-bottom: -2.5rem; }
   .hero__still img { width: 116%; object-position: 0 50%; }
+  // M3-F: the still picture's dots fade out where the stage reaches behind the title, the same zone the canvas dims
+  // (calm() in dots-gl.js: from about 34 px above the text to its top), so the title stays readable at first paint
+  // and whenever the still is all there is (reduced motion, Save-Data, no WebGL, the watchdog).
+  .hero__still {
+    --calm: linear-gradient(#000 calc(100% - 2.5rem - 2.25rem), transparent calc(100% - 2.5rem - 0.25rem));
+    -webkit-mask-image: var(--calm);
+    mask-image: var(--calm);
+  }
   .hero__content { padding-bottom: var(--hero-reserve); }
   .hero__motion { bottom: var(--hero-reserve); }
 }
