@@ -2,6 +2,8 @@
 // State lives in the URL query (?kategooria=&asukoht=&sugavus=&kestus=&jarjesta=), so a filtered
 // list can be shared, reloaded and stepped through with Back/Forward (pushState + popstate).
 
+import { settleSinks } from './sink.js';
+
 const KEYS = ['kategooria', 'asukoht', 'sugavus', 'kestus', 'jarjesta'];
 const FILTER_KEYS = ['asukoht', 'sugavus', 'kestus'];
 const DEFAULT_SORT = 'kuupaev';
@@ -83,6 +85,7 @@ export function initFilters() {
 
   const commit = () => {
     const s = read();
+    settleSinks(list);
     apply(s);
     const url = toQuery(s);
     if (url !== location.pathname + location.search) history.pushState(s, '', url);
@@ -122,6 +125,7 @@ export function initFilters() {
   window.addEventListener('popstate', () => {
     const s = fromUrl();
     write(s);
+    settleSinks(list);
     apply(read());
   });
 

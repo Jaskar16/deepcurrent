@@ -23,3 +23,14 @@ export function depthPercent(m) {
   const within = Math.min(1, Math.max(0, (m - z.from) / (z.to - z.from)));
   return ((i + within) / ZONES.length) * 100;
 }
+
+// The way back: a place on the gauge, 0..100 % -> depth in metres
+export function depthAt(percent) {
+  const at = (Math.min(100, Math.max(0, percent)) / 100) * ZONES.length;
+  const i = Math.min(ZONES.length - 1, Math.floor(at));
+  const z = ZONES[i];
+  return z.from + (at - i) * (z.to - z.from);
+}
+
+// 2300 -> "2 300" (no-break space, so a number never splits)
+export const formatDepth = (m) => String(Math.round(m)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0');

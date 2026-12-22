@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{page.nimi}} – DeepCurrent</title>
   <meta name="description" content="{{page.luhikirjeldus}}">
+{{> sink-head }}
 {{> head-assets }}
 </head>
 <body class="page-light">
@@ -61,8 +62,8 @@
           {{/if}}
           <a class="text-link" href="/kontakt/?teema=ekspeditsioon&amp;ekspeditsioon={{slug}}">Küsimus selle ekspeditsiooni kohta?</a>
         </div>
-        <div class="facts-panel__depth">
-          <p class="facts-panel__depth-value"><span class="num">{{depthText}}</span>&nbsp;m</p>
+        <div class="facts-panel__depth" data-sink="{{sugavus_m}}">
+          <p class="facts-panel__depth-value"><span class="num" data-sink-num>{{depthText}}</span>&nbsp;m</p>
           <p class="facts-panel__zone"><strong>{{zoneName}}.</strong> {{zoneLine}}</p>
           <span class="depth-ruler" aria-hidden="true">
             {{> depth-scale }}

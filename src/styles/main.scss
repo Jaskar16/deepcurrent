@@ -844,6 +844,31 @@ main:focus { outline: none; }
   box-shadow: 0 0 0 2px var(--zone-twilight);
   transform: translate(-50%, -50%);
 }
+.depth-scale__sink { position: absolute; inset: 0; }
+
+// Start state of the sinking pins (src/js/sink.js): pin at 0 and a drawn "0" over the real number, which keeps its
+// place and stays readable for assistive tech. Only on screen: print, forced colours, reduced motion and no JS show the end state.
+[data-sink-num] { display: inline-block; }
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .sink [data-sink]:not(.is-sunk) {
+    .depth-scale__sink { transform: translateX(calc(-1 * var(--at))); }
+    [data-sink-num] {
+      position: relative;
+      -webkit-text-fill-color: transparent;
+      &::before {
+        position: absolute;
+        right: 0;
+        content: '0';
+        content: '0' / '';
+        -webkit-text-fill-color: currentcolor;
+      }
+      &[data-now]::before {
+        content: attr(data-now);
+        content: attr(data-now) / '';
+      }
+    }
+  }
+}
 
 .facts {
   display: grid;

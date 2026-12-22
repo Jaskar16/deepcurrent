@@ -1,13 +1,11 @@
 // DeepCurrent moodul 3: small progressive enhancements. Every feature works without this file:
 // the menu links stay visible, the slider is a swipeable scroll-snap list, the gauge is a static scale.
-import { ZONES, depthPercent, zoneIndex } from './depth.js';
+import { ZONES, depthPercent, formatDepth, zoneIndex } from './depth.js';
 import { initFilters } from './filters.js';
 import { initCarousel } from './carousel.js';
 import { initForms } from './forms.js';
 import { restoreMotion } from './motion.js';
-
-const NBSP = '\u00A0';
-const formatDepth = (m) => String(Math.round(m)).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
+import { initSink } from './sink.js';
 
 // ---------- Mobile menu ----------
 function initMenu() {
@@ -225,6 +223,7 @@ function initHeader() {
 }
 
 restoreMotion();
+initSink();
 initMenu();
 initHeader();
 initSlider();

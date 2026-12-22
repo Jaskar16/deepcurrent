@@ -1,2 +1,2 @@
-{{!-- The same five-zone scale as the gauge, drawn small inside a card. --}}
-<span class="depth-scale" style="--at: {{depthPct}}%" aria-hidden="true"><span class="depth-scale__pin"></span></span>
+{{!-- The same five-zone scale as the gauge, drawn small inside a card. __sink is as wide as the scale and carries the pin, so src/js/sink.js can move it with a transform. --}}
+<span class="depth-scale" style="--at: {{depthPct}}%" aria-hidden="true"><span class="depth-scale__sink"><span class="depth-scale__pin"></span></span></span>
