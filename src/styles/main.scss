@@ -509,6 +509,9 @@ main:focus { outline: none; }
   }
   .hero__content { padding-bottom: var(--hero-reserve); }
   .hero__motion { bottom: var(--hero-reserve); }
+  // M3-F: the buttons' row stops short of the pause button (44 px + a gap): on 428-430 px phones both buttons fitted on
+  // one row and the pause button covered the end of "Toeta uuringuid"; now the second button wraps, as below 413 px
+  .hero__actions { padding-right: 3.25rem; }
 }
 
 // text left, stage right: desktop, and wide but low windows (landscape phones, tablets, zoomed pages)
