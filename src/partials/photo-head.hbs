@@ -6,18 +6,15 @@
     (function () {
       var PAGE = /^\/ekspeditsioonid\/(?:([^\/]+)\/)?(?:index\.html)?$/, KEY = 'dc-photo';
       var slugOf = function (url) { var m = url && PAGE.exec(new URL(url, location).pathname); return m ? m[1] || '' : null; };
-      // names the photo of this expedition on this page, and the header above it; false when the photo is nowhere near the screen
+      // names the photo of this expedition on this page; false when less than a quarter of it is on the screen (then nothing would grow)
       function name(slug, vt) {
         var link = document.querySelector('.exp-row a[href="/ekspeditsioonid/' + slug + '/"]');
         var img = link ? link.closest('.exp-row').querySelector('.exp-row__media img') : document.querySelector('[data-carousel-slide] img');
-        var r = img && img.getBoundingClientRect(), h = innerHeight;
-        if (!r || !r.width || r.right <= 1 || r.left >= innerWidth - 1 || r.bottom < -h / 2 || r.top > h) return false;
-        var head = document.querySelector('.site-header'), top = head.getBoundingClientRect().bottom > 0;
+        var r = img && img.getBoundingClientRect(), part = r && r.height / 4;
+        if (!r || !r.width || r.right <= 1 || r.left >= innerWidth - 1 || r.bottom < part || r.top > innerHeight - part) return false;
         img.style.viewTransitionName = 'expedition-' + slug;
         img.style.viewTransitionClass = 'expedition-photo';
-        if (top) head.style.viewTransitionName = 'site-header';
-        document.documentElement.classList.add('photo-moving');
-        var clear = function () { document.documentElement.classList.remove('photo-moving'); img.style.viewTransitionName = img.style.viewTransitionClass = head.style.viewTransitionName = ''; };
+        var clear = function () { img.style.viewTransitionName = img.style.viewTransitionClass = ''; };
         vt.finished.then(clear, clear); // a page kept for Back must not come back with old names
         return true;
       }
