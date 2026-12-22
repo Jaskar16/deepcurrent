@@ -533,7 +533,8 @@ main:focus { outline: none; }
   .hero__content { padding-top: 2.5rem; padding-bottom: clamp(2rem, 8vh, 6.5rem); }
   .hero__title { max-width: 7.8em; font-size: clamp(2.5rem, 3.6vw, 4.5rem); }
   .hero__lead { max-width: 27em; width: 30vw; min-width: 24rem; }
-  .hero__motion { padding: 0 1rem 0 0.625rem; }
+  // M3-G3: with the gauge on screen the button ends 12 px before it (the gauge's left edge is 8.75rem from the right)
+  .hero__motion { right: max(1.25rem, calc(var(--gauge-room) + 0.5rem)); padding: 0 1rem 0 0.625rem; }
   .hero__motion-label { position: static; width: auto; height: auto; clip: auto; }
 }
 
@@ -554,7 +555,7 @@ main:focus { outline: none; }
   .hero__title { max-width: 14em; font-size: clamp(1.5rem, 3.6vw, 2.125rem); }
   .hero__lead { width: auto; min-width: 0; max-width: min(30em, 46vw); margin-top: 0.5rem; font-size: 0.9375rem; line-height: 1.45; }
   .hero__actions { margin-top: 0.75rem; gap: 0.5rem; }
-  .hero__motion { bottom: 0.875rem; right: max(0.75rem, var(--gauge-room)); }
+  .hero__motion { bottom: 0.875rem; right: max(0.75rem, calc(var(--gauge-room) + 0.5rem)); }
 }
 
 // ---------- Station photo band ----------
@@ -1151,7 +1152,8 @@ main:focus { outline: none; }
 }
 
 // ---------- Depth gauge (desktop) ----------
-.gauge { display: none; }
+.gauge,
+.gauge__ring { display: none; }
 @media (min-width: 75em) {
   .gauge {
     position: fixed;
@@ -1226,6 +1228,21 @@ main:focus { outline: none; }
     transform: translateY(-50%);
   }
   .no-js .gauge__marker { display: none; }
+  // M3-G3: one sonar ring from the marker when a new zone is reached (gaugeRing() in main.js). Under the words of the scale.
+  .gauge__ring {
+    display: block;
+    position: absolute;
+    z-index: -1;
+    left: -31px; // its middle = the marker's
+    top: calc(var(--ring-at, 0%) - 30px);
+    max-width: none;
+    fill: none;
+    stroke: var(--dc-turquoise-500);
+    stroke-width: 3;
+    stroke-linecap: round;
+    opacity: 0;
+    pointer-events: none;
+  }
 }
 
 // ======================================================================

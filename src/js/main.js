@@ -92,6 +92,33 @@ function initSlider() {
 }
 
 // ---------- Depth gauge ----------
+// M3-G3: one sonar ring from the marker when a new zone is reached. It stays where it was sent out, like a real ping.
+// A new ring replaces the running one, so there is never more than one; at least RING_GAP ms apart (a pulse, not a
+// flash: at most 2.5 a second), a fling through several zones ends with one ring at the last. None under reduced motion.
+const RING_GAP = 400;
+function gaugeRing(gauge) {
+  const el = gauge.querySelector('.gauge__ring');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let last = -RING_GAP;
+  let timer = 0;
+  let run;
+  return function ring() {
+    if (!el || still.matches) return;
+    clearTimeout(timer);
+    const wait = last + RING_GAP - performance.now();
+    if (wait > 0) { timer = setTimeout(ring, wait); return; }
+    last = performance.now();
+    run?.cancel();
+    el.style.setProperty('--ring-at', gauge.style.getPropertyValue('--depth'));
+    run = el.animate([
+      { transform: 'scale(0.2)', opacity: 0 },
+      { opacity: 1, offset: 0.12 },
+      { opacity: 0.85, offset: 0.7 },
+      { transform: 'none', opacity: 0 },
+    ], { duration: 1100, easing: 'cubic-bezier(0.25, 0.6, 0.4, 1)' });
+  };
+}
+
 // Each section names the depth range it stands for (data-depth-from/to). The viewport's middle line
 // decides the depth: linear inside the section in view. Read-only work per frame (no layout writes
 // besides one custom property and one text node).
@@ -103,12 +130,18 @@ function initGauge() {
   const zoneEls = [...gauge.querySelectorAll('.gauge__zone[data-zone]')];
   const sections = [...document.querySelectorAll('[data-depth-from]')];
   const visible = matchMedia('(min-width: 75em)');
+  const ring = gaugeRing(gauge);
   let lastZone = -1;
   let ticking = false;
+  // No ring at load: the browser puts a reloaded page (or Back, or a #link) back at its place around the load event,
+  // and that zone is where the visitor already is, not one they reached.
+  let armed = false;
+  const arm = () => setTimeout(() => { armed = true; }, 300);
+  if (document.readyState === 'complete') arm(); else addEventListener('load', arm, { once: true });
 
   const render = () => {
     ticking = false;
-    if (!visible.matches) return;
+    if (!visible.matches) { lastZone = -1; return; }
     const mid = window.innerHeight / 2;
     let depth = 0;
     for (const s of sections) {
@@ -128,6 +161,7 @@ function initGauge() {
     const z = zoneIndex(depth);
     if (z !== lastZone) {
       zoneEls.forEach((el, i) => el.classList.toggle('is-current', i === z));
+      if (armed && lastZone !== -1) ring();
       lastZone = z;
     }
   };
