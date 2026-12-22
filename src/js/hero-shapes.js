@@ -229,7 +229,9 @@ export async function seahorse(count) {
     const side = R() < 0.72 ? 1 : -1; // most dots on the near side
     const z = side * 0.085 * Math.sqrt(Math.max(0, 1 - (1 - bulge) ** 2));
     const col = edge ? SEA.edge : R() < 0.24 ? SEA.accent : SEA.body; // same R() calls as before, so the dots stay in place
-    o.add((x - w / 2) / h + (R() - 0.5) * 0.002, (h / 2 - y) / h + (R() - 0.5) * 0.002, edge ? 0 : z, (-gx / g) * (1 - nz), (gy / g) * (1 - nz), side * Math.max(0.05, nz), col, edge ? 1 : 0.62, edge ? 1.05 : 0.95);
+    // Turquoise is darker than the mist-100 these dots had before C1 (body alpha 0.62, sizes 1.05 / 0.95), so the body dots are
+    // more opaque and all dots slightly larger. Keep the body alpha under 0.95: above it the shaders treat a dot as outline.
+    o.add((x - w / 2) / h + (R() - 0.5) * 0.002, (h / 2 - y) / h + (R() - 0.5) * 0.002, edge ? 0 : z, (-gx / g) * (1 - nz), (gy / g) * (1 - nz), side * Math.max(0.05, nz), col, edge ? 1 : 0.92, edge ? 1.3 : 1.1);
   });
   return o;
 }

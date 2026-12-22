@@ -10,13 +10,13 @@ export const LIGHT = [127, 227, 218]; // turquoise-300 #7FE3DA
 export const MIST = [234, 244, 244]; // mist-100 #EAF4F4
 
 export const SEA = {
-  edge: LIGHT, // outline dots (were mist-100)
-  body: mix(MIST, LIGHT, 0.5), // most inner dots: 50 % mist-100 + 50 % turquoise-300 = #B5ECE7 (were mist-100), light enough not to read dim
+  edge: LIGHT.map((v) => Math.round(v * 1.1)), // outline dots: turquoise-300 at 110 % = #8CFAF0, same hue, bright enough to match the mist-100 they were
+  body: LIGHT, // most inner dots (were mist-100); darker than mist, so seahorse() draws them more opaque to keep the brightness
   accent: TURQ, // about a quarter of the inner dots (were turquoise-300)
 };
 
 export const LOGO = {
   arcs: TURQ, // the sonar arcs, as before
-  emblem: SEA.edge, // the seahorse inside the emblem (was mist-100)
+  emblem: LIGHT, // the seahorse inside the emblem (was mist-100)
   name: mix(MIST, LIGHT, 0.3), // the name: 70 % mist-100 + 30 % turquoise-300 = #CAEFEC (was mist-100), stays the lightest
 };
