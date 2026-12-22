@@ -196,15 +196,32 @@ function initHeader() {
   const header = document.querySelector('.site-header--overlay');
   const hero = document.querySelector('.hero');
   if (!header || !hero || !document.documentElement.classList.contains('hero-scroll')) return;
+  const pin = hero.querySelector('.hero__pin');
   let io;
+  // M3-F: the header's dark bar (--cover, CSS) is fully on from the scroll position where the pinned block starts to move
+  // up under the fixed header (from then on the logo dots, the title and the buttons pass under it), with 24 px to spare
+  // for scrolling that runs ahead of the page's script, after a 48 px ramp. That position is read from the layout on load
+  // and resize only; on scroll only scrollY is read. Unpinned heroes never slide under the header: from = Infinity.
+  const RAMP = 48, LEAD = 24;
+  let from = Infinity, last = -1;
+  const cover = () => {
+    const p = Math.min(1, Math.max(0, (scrollY - (from - LEAD - RAMP)) / RAMP));
+    if (p === last) return;
+    last = p;
+    header.style.setProperty('--cover', p.toFixed(3));
+    header.classList.toggle('is-covered', p > 0);
+  };
   const watch = () => {
     header.style.setProperty('--header-release', `${Math.round(hero.getBoundingClientRect().bottom + scrollY - header.offsetHeight)}px`);
     io?.disconnect();
     io = new IntersectionObserver(([e]) => header.classList.toggle('is-released', !e.isIntersecting && e.boundingClientRect.top < 0), { rootMargin: `-${header.offsetHeight}px 0px 0px 0px` });
     io.observe(hero);
+    from = getComputedStyle(pin).position === 'sticky' ? hero.getBoundingClientRect().top + scrollY + hero.offsetHeight - pin.offsetHeight : Infinity;
+    cover();
   };
   watch();
   new ResizeObserver(watch).observe(hero);
+  addEventListener('scroll', cover, { passive: true });
 }
 
 restoreMotion();

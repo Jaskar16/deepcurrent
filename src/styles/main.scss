@@ -228,6 +228,25 @@ main:focus { outline: none; }
   inset: 0 0 auto;
   // keeps the logo and links readable over the photo's light rays (measured in the report)
   background: linear-gradient(rgb(4 16 25 / 0.78), rgb(4 16 25 / 0));
+  // M3-F: the dark bar behind the logo and menu, on as soon as page content can slide under the fixed header
+  // (main.js initHeader sets --cover 0..1 from the scroll position; no time-based fade) and while the menu is open.
+  // It ends space-s below the logo/menu, like the light pages' header; the gradient above stays as its soft lower edge.
+  // Without backdrop-filter the 0.92 abyss alone keeps the header words above 4.5:1 over the brightest dot or word.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 calc(var(--space-l) - var(--space-s));
+    z-index: -1;
+    background: rgb(4 16 25 / 0.92);
+    opacity: var(--cover, 0);
+    pointer-events: none;
+  }
+  &.is-covered::before,
+  &:has(.site-nav.is-open)::before {
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  &:has(.site-nav.is-open)::before { opacity: 1; }
 }
 .site-header__inner {
   display: flex;
