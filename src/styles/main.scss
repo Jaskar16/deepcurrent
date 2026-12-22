@@ -695,7 +695,7 @@ main:focus { outline: none; }
 
 // ---------- Dot seahorse (M3-E: donate block, 404) ----------
 // The stage holds the still picture and, while the dots run, the page's shared canvas over it (same box, same pose).
-.dots__stage { position: absolute; display: block; }
+.dots__stage { position: absolute; display: block; pointer-events: none; } // the push listens on the whole block; the pause button stays clickable
 .dots__still {
   position: absolute;
   inset: 0;
@@ -727,6 +727,8 @@ main:focus { outline: none; }
   background: rgb(4 16 25 / 0.72);
   color: var(--dc-mist-100);
   cursor: pointer;
+  position: relative;
+  z-index: 1; // above the seahorse's stage where it sits over it (donate block, desktop)
   &[hidden] { display: none; }
   &:hover { border-color: var(--dc-mist-100); }
 }
