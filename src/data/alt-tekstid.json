@@ -1,5 +1,5 @@
 {
-  "note": "Source: the site copy file (copy-et.md, section 8), checked against the real images on 2026-12-20; the mascot text is Jaskar's (2026-12-23). 01 has a second text for the 4:5 phone crop, because the submersible is not in that crop. 06-mascot-seahorse is also used decorative (next to the mascot text); use alt=\"\" there.",
+  "note": "01 to 09 come from the site copy file (copy-et.md, section 8), checked against the real images on 2026-12-20; 04 and 08 were adjusted to what the picture really shows; the mascot text (06) is Jaskar's (2026-12-23). 10, 11 and 01-hero-station-4x5 are not in the copy file: Claude wrote them from the pictures. 01 has a second text for the 4:5 phone crop, because the submersible is not in that crop. 06-mascot-seahorse is also used decorative (next to the mascot text); use alt=\"\" there.",
   "alt": {
     "01-hero-station": "Süvamere uurimisjaam ookeanipõhjas türkiisselt helendavate akendega, kollane allveesõiduk läheneb tuledega.",
     "01-hero-station-4x5": "Süvamere uurimisjaam ookeanipõhjas türkiisselt helendavate akendega, ees kivid ja oranžid korallid.",
