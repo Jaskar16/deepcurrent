@@ -1,0 +1,19 @@
+{
+  "name": "deepcurrent-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "lighthouse": "node tools/lighthouse.mjs",
+    "frames": "node tools/frames.mjs",
+    "states": "node tools/states.mjs",
+    "video": "node tools/video.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.1",
+    "html-validate": "11.27.0",
+    "lighthouse": "13.9.1",
+    "linkinator": "8.1.0"
+  }
+}

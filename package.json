@@ -10,7 +10,8 @@
     "preview": "vite preview --port 4173 --strictPort",
     "lint": "eslint . && stylelint \"src/styles/**/*.scss\"",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test:qa": "npm --prefix tests test --"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

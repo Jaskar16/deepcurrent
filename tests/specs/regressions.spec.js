@@ -1,0 +1,236 @@
+// Regression tests for faults found in review and testing (X1-X9).
+import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { SITE_DIR, TARGET } from '../lib/env.mjs';
+import { PAGES, DETAIL_PATHS } from '../lib/site.mjs';
+
+/** Holds a lazy script back until release() is called. */
+async function hold(page, pattern) {
+  let release;
+  const gate = new Promise((resolve) => (release = resolve));
+  let asked = false;
+  await page.route(pattern, async (route) => {
+    asked = true;
+    await gate;
+    await route.continue();
+  });
+  return { release: () => release(), asked: () => asked };
+}
+
+const atDonate = (page) =>
+  page.locator('.donate').evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+
+test('X1 the README is right about what a form sends without JavaScript', async ({ page }) => {
+  test.skip(TARGET !== 'm3', 'module 3 only');
+  const readme = readFileSync(path.join(SITE_DIR, 'README.md'), 'utf8');
+  const sentence = readme.split(/(?<=\.)\s+/).find((s) => /nothing is sent/i.test(s));
+  // the form posts to its own page when JavaScript is off, so an unconditional "nothing is sent" is wrong
+  if (sentence) expect(readme.slice(0, 900)).toMatch(/JavaScript (off|is off|disabled)|without JavaScript/i);
+  await page.goto('/kontakt/');
+});
+
+test('X2 slider: "previous" works at once after stepping to the end', async ({ page }) => {
+  test.skip(page.viewportSize().width < 1024, 'several slides are in view from 1024 px');
+  for (const width of [1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const track = page.locator('[data-slider-track]');
+    await track.scrollIntoViewIfNeeded();
+    const next = page.locator('[data-slider-next]');
+    for (let i = 0; i < 6 && (await next.isEnabled()); i++) {
+      await next.click();
+      await page.waitForTimeout(900);
+    }
+    const before = await track.evaluate((t) => t.scrollLeft);
+    await page.locator('[data-slider-prev]').click();
+    await page.waitForTimeout(900);
+    const after = await track.evaluate((t) => t.scrollLeft);
+    expect(before - after, `${width} px: one "previous" moves the slider back`).toBeGreaterThan(50);
+  }
+});
+
+test('X3 a late hero script does not take the canvas from the donate seahorse', async ({ page }) => {
+  const hero = await hold(page, /\/assets\/hero-dots-[^/]*\.js$/);
+  await page.goto('/');
+  await atDonate(page);
+  await expect.poll(() => page.evaluate(() => window.__sea?.frames ?? 0), { timeout: 20_000 }).toBeGreaterThan(30);
+  await expect.poll(hero.asked).toBe(true);
+  await expect(page.locator('.donate .dots__canvas')).toHaveCount(1);
+  hero.release();
+  await expect.poll(() => page.evaluate(() => window.__hero?.state), { timeout: 20_000 }).toBe('running');
+  await page.waitForTimeout(1000);
+  const seen = await page.evaluate(() => {
+    const stage = document.querySelector('.donate .dots__stage');
+    const still = stage.querySelector('.dots__still');
+    return { canvas: !!stage.querySelector('canvas'), still: getComputedStyle(still).visibility === 'visible' };
+  });
+  await page.screenshot({ path: test.info().outputPath('x3-donate.png') });
+  expect(seen.canvas || seen.still, 'the seahorse is still on the page').toBe(true);
+});
+
+test('X4 reduced motion switched on while the hero loads stops it', async ({ page }) => {
+  const hero = await hold(page, /\/assets\/hero-dots-[^/]*\.js$/);
+  await page.goto('/');
+  await expect.poll(hero.asked, { timeout: 10_000 }).toBe(true);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  hero.release();
+  await page.waitForTimeout(3000);
+  const first = await page.evaluate(() => window.__hero?.frames ?? 0);
+  await page.waitForTimeout(1500);
+  const moved = (await page.evaluate(() => window.__hero?.frames ?? 0)) - first;
+  expect(moved, 'frames drawn under reduced motion').toBeLessThanOrEqual(1);
+});
+
+test('X4 reduced motion switched on before the seahorse is reached keeps it still', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForLoadState('load');
+  await page.waitForTimeout(2500);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await atDonate(page);
+  await page.waitForTimeout(3000);
+  const first = await page.evaluate(() => window.__sea?.frames ?? 0);
+  await page.waitForTimeout(1500);
+  const moved = (await page.evaluate(() => window.__sea?.frames ?? 0)) - first;
+  expect(moved, 'frames drawn under reduced motion').toBeLessThanOrEqual(1);
+});
+
+test('X5 stopped effects remove their page listeners', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__live = [];
+    const add = EventTarget.prototype.addEventListener;
+    EventTarget.prototype.addEventListener = function (type, fn, options) {
+      const name = this === window ? 'window' : this === document ? 'document' : null;
+      if (name && ['scroll', 'visibilitychange', 'dc:motion'].includes(type)) {
+        const entry = { name, type, fn };
+        window.__live.push(entry);
+        options?.signal?.addEventListener('abort', () => window.__live.splice(window.__live.indexOf(entry), 1));
+      }
+      return add.call(this, type, fn, options);
+    };
+    const remove = EventTarget.prototype.removeEventListener;
+    EventTarget.prototype.removeEventListener = function (type, fn, options) {
+      const i = window.__live.findIndex((e) => e.type === type && e.fn === fn);
+      if (i >= 0) window.__live.splice(i, 1);
+      return remove.call(this, type, fn, options);
+    };
+  });
+  const hero = await hold(page, /\/assets\/hero-dots-[^/]*\.js$/);
+  await page.goto('/');
+  await expect.poll(hero.asked, { timeout: 10_000 }).toBe(true);
+  const count = () => page.evaluate(() => window.__live.map((e) => `${e.name} ${e.type}`));
+  const before = (await count()).length;
+  hero.release();
+  await expect.poll(() => page.evaluate(() => window.__hero?.state), { timeout: 20_000 }).toBe('running');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(() => page.evaluate(() => window.__hero.state)).toBe('reduced-motion');
+  const after = await count();
+  expect(after.length, `listeners left: ${after.join(', ')}`).toBeLessThanOrEqual(before);
+});
+
+test('X6 the focus ring has at least 3:1 contrast with its surroundings', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const low = new Map();
+  for (const url of PAGES) {
+    await page.goto(url);
+    await page.keyboard.press('Tab');
+    const found = await page.evaluate(() => {
+      const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+      const rgba = (color) => {
+        ctx.clearRect(0, 0, 1, 1);
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, 1, 1);
+        const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+        return [r, g, b, a / 255];
+      };
+      const lum = ([r, g, b]) => {
+        const c = [r, g, b].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+      };
+      // the ring is drawn outside the element: the colour behind it is the first background of an ancestor
+      const behind = (el) => {
+        for (let p = el.parentElement; p; p = p.parentElement) {
+          const s = getComputedStyle(p);
+          if (s.backgroundImage !== 'none') return null; // over a gradient or picture: checked by eye
+          const c = rgba(s.backgroundColor);
+          if (c[3] > 0.95) return c;
+        }
+        return [255, 255, 255, 1];
+      };
+      const out = [];
+      for (const el of document.querySelectorAll('a[href], button, input, select, textarea, [tabindex="0"]')) {
+        el.focus({ preventScroll: true, focusVisible: true });
+        if (document.activeElement !== el || !el.matches(':focus-visible')) continue;
+        const target = el.matches('.chip input, .amount input') ? el.nextElementSibling : el;
+        const s = getComputedStyle(target);
+        if (s.outlineStyle === 'none' || parseFloat(s.outlineWidth) === 0) continue;
+        const bg = behind(target);
+        if (!bg) continue;
+        const [a, b] = [lum(rgba(s.outlineColor)), lum(bg)].sort((x, y) => y - x);
+        const ratio = (a + 0.05) / (b + 0.05);
+        if (ratio < 3) {
+          const name = (el.textContent || el.getAttribute('aria-label') || el.name || el.tagName).trim().slice(0, 40);
+          out.push({ name, ratio: Math.round(ratio * 100) / 100 });
+        }
+      }
+      return out;
+    });
+    for (const f of found) low.set(`${url} "${f.name}"`, f.ratio);
+  }
+  expect([...low]).toEqual([]);
+});
+
+test('X7 the error summary never links to a hidden field', async ({ page }) => {
+  await page.goto('/registreerimine/');
+  const form = page.locator('#annetusvorm');
+  await page.locator('label:has(input[value="muu"])').click();
+  await form.locator('#a-muu').fill('abc');
+  await page.locator('label:has(input[value="uhekordne"])').click();
+  await form.locator('#a-email').fill('mari@example.com');
+  await form.locator('#a-nousolek').check();
+  await form.locator('[type="submit"]').click();
+  await expect(form.locator('[data-form-summary] li a')).toHaveCount(1);
+  await page.locator('label:has(input[name="summa"][value="60"])').click();
+  await expect(form.locator('#a-muu')).toBeHidden();
+  const hiddenTargets = await form
+    .locator('[data-form-summary]')
+    .evaluate((box) =>
+      box.hidden
+        ? []
+        : [...box.querySelectorAll('li a')]
+            .filter((a) => !document.querySelector(a.getAttribute('href')).checkVisibility())
+            .map((a) => a.textContent),
+    );
+  expect(hiddenTargets).toEqual([]);
+});
+
+test('X8 a second click while the sound loads cancels it', async ({ page }) => {
+  await page.goto('/kontakt/');
+  test.skip(!(await page.evaluate(() => !!window.AudioContext)), 'no Web Audio in this engine');
+  const sound = await hold(page, /\/assets\/sound-[^/]*\.js$/);
+  if (page.viewportSize().width < 1024) await page.locator('.menu-toggle').click();
+  const button = page.locator('.sound-toggle');
+  await button.click();
+  await expect.poll(sound.asked).toBe(true);
+  await button.click();
+  sound.release();
+  await page.waitForTimeout(1500);
+  await expect(button).toHaveAccessibleName('Lülita heli sisse');
+});
+
+test('X9 the carousel announces only the picture it goes to', async ({ page }) => {
+  await page.goto(DETAIL_PATHS[0]);
+  await page.locator('[data-carousel-thumb="2"]').scrollIntoViewIfNeeded();
+  await page.evaluate(() => {
+    const count = document.querySelector('[data-carousel-count]');
+    window.__said = [];
+    new MutationObserver(() => window.__said.push(count.textContent)).observe(count, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+  });
+  await page.locator('[data-carousel-thumb="2"]').click();
+  await page.waitForTimeout(1500);
+  expect(await page.evaluate(() => window.__said)).toEqual(['Pilt 3 / 3']);
+});
