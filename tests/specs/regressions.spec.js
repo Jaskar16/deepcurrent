@@ -147,19 +147,23 @@ test('X6 the focus ring has at least 3:1 contrast with its surroundings', async 
         const c = [r, g, b].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
         return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
       };
-      // the ring is drawn outside the element: the colour behind it is the first background of an ancestor
+      // the ring is drawn outside the element: the colour behind it is whatever is painted just above the box
       const behind = (el) => {
-        for (let p = el.parentElement; p; p = p.parentElement) {
+        const r = el.getBoundingClientRect();
+        const x = r.left + r.width / 2;
+        const y = r.top >= 9 ? r.top - 8 : r.bottom + 8;
+        for (const p of document.elementsFromPoint(x, y)) {
+          if (p === el || el.contains(p)) continue;
           const s = getComputedStyle(p);
           if (s.backgroundImage !== 'none') return null; // over a gradient or picture: checked by eye
           const c = rgba(s.backgroundColor);
           if (c[3] > 0.95) return c;
         }
-        return [255, 255, 255, 1];
+        return null;
       };
       const out = [];
       for (const el of document.querySelectorAll('a[href], button, input, select, textarea, [tabindex="0"]')) {
-        el.focus({ preventScroll: true, focusVisible: true });
+        el.focus({ focusVisible: true });
         if (document.activeElement !== el || !el.matches(':focus-visible')) continue;
         const target = el.matches('.chip input, .amount input') ? el.nextElementSibling : el;
         const s = getComputedStyle(target);
@@ -170,12 +174,12 @@ test('X6 the focus ring has at least 3:1 contrast with its surroundings', async 
         const ratio = (a + 0.05) / (b + 0.05);
         if (ratio < 3) {
           const name = (el.textContent || el.getAttribute('aria-label') || el.name || el.tagName).trim().slice(0, 40);
-          out.push({ name, ratio: Math.round(ratio * 100) / 100 });
+          out.push({ name, ratio: Math.round(ratio * 100) / 100, ring: s.outlineColor, behind: bg.slice(0, 3) });
         }
       }
       return out;
     });
-    for (const f of found) low.set(`${url} "${f.name}"`, f.ratio);
+    for (const f of found) low.set(`${url} "${f.name}"`, `${f.ratio} (ring ${f.ring} on ${f.behind})`);
   }
   expect([...low]).toEqual([]);
 });

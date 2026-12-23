@@ -33,14 +33,18 @@ test('Q11 reduced motion: no canvas, no movement, end states shown', async ({ pa
     await page.waitForTimeout(700);
     const state = await page.evaluate(() => ({
       canvas: document.querySelectorAll('canvas').length,
-      sink: document.documentElement.classList.contains('sink'),
+      // a pin or number still waiting at its start would be drawn moved or see-through
+      waiting: [...document.querySelectorAll('[data-sink] .depth-scale__sink, [data-sink-num]')].filter((e) => {
+        const c = getComputedStyle(e);
+        return e.matches('[data-sink-num]') ? c.webkitTextFillColor === 'rgba(0, 0, 0, 0)' : c.transform !== 'none';
+      }).length,
       running: document
         .getAnimations()
         .filter((a) => a.playState === 'running' && a.effect.getComputedTiming().duration > 20)
         .map((a) => a.animationName || a.transitionProperty || 'script'),
       pause: [...document.querySelectorAll('.hero__motion, .dots__motion')].filter((b) => !b.hidden).length,
     }));
-    expect(state, url).toEqual({ canvas: 0, sink: false, running: [], pause: 0 });
+    expect(state, url).toEqual({ canvas: 0, waiting: 0, running: [], pause: 0 });
   }
   expect(requested.filter((u) => /hero-dots|dots-gl|dot-seahorse/.test(u))).toEqual([]);
   await page.goto('/');
@@ -62,8 +66,7 @@ test('Q12 depth pins and numbers end at the true depth, also after reload and Ba
         [...document.querySelectorAll('[data-sink]')].filter((block) => {
           const n = block.querySelector('[data-sink-num]');
           if (!n) return false;
-          const covered =
-            getComputedStyle(n, '::before').content.includes('0') && getComputedStyle(n).color === 'rgba(0, 0, 0, 0)';
+          const covered = getComputedStyle(n).webkitTextFillColor === 'rgba(0, 0, 0, 0)';
           return covered || n.textContent.replace(/\D/g, '') !== block.dataset.sink;
         }).length,
     );

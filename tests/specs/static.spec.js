@@ -23,6 +23,8 @@ test('Q14 html-validate', () => {
 test('Q14 linkinator', () => {
   const r = run('linkinator/build/src/cli.js', [
     '.',
+    '--port',
+    '4339',
     '--server-root',
     DIST,
     '--recurse',
