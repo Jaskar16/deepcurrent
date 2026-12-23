@@ -10,13 +10,16 @@ export default {
     ],
     // 0.08, not 8%: opacity and colours use the same notation
     'alpha-value-notation': 'number',
-    // (min-width: 75em), not (width >= 75em): also understood by Safari before 16.4, and the same text as in matchMedia()
+    // (min-width: 75em), not (width >= 75em): the same text as in the scripts' matchMedia()
     'media-feature-range-notation': 'prefix',
     // quotes on every font name, so 'Sora' and 'Hanken Grotesk' look alike
     'font-family-name-quotes': 'always-unless-keyword',
     // :not(a):not(.b), not :not(a, .b): the short form has a lower specificity, so the rule could lose to another one
     'selector-not-notation': 'simple',
-    // the only prefixes in use, all three for Safari: iPhones need the first, older versions the other two
-    'property-no-vendor-prefix': [true, { ignoreProperties: ['text-size-adjust', 'backdrop-filter', 'mask-image'] }],
+    // the only prefixes in use, all three for Safari
+    'property-no-vendor-prefix': [
+      true,
+      { ignoreProperties: ['-webkit-text-size-adjust', '-webkit-backdrop-filter', '-webkit-mask-image'] },
+    ],
   },
 };
