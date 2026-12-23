@@ -188,9 +188,7 @@ export default defineConfig({
       context: contextFor,
       helpers: {
         eq: (a, b) => a === b,
-        gt: (a, b) => a > b,
         inc: (i) => i + 1,
-        num,
         alt: (key) => {
           if (!(key in altTexts)) throw new Error(`No alt text for ${key}`);
           return altTexts[key];

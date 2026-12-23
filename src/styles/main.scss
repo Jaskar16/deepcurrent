@@ -1026,8 +1026,7 @@ main:focus {
   color: var(--dc-slate-600);
 }
 
-.zone--midnight .section-head__lead,
-.zone--abyss .section-head__lead {
+.zone--midnight .section-head__lead {
   color: var(--dc-mist-300);
 }
 
@@ -1220,33 +1219,6 @@ main:focus {
       max-width: 18rem;
     }
   }
-}
-
-// M3-C2: light disc behind the navy mascot wherever it sits on a dark surface (donate block, 404)
-.mascot-disc {
-  display: grid;
-  place-items: center;
-  width: var(--disc, 6rem);
-  height: var(--disc, 6rem);
-  border-radius: 50%;
-  background: var(--dc-mist-100);
-  box-shadow:
-    0 0 0 0.5rem rgb(127 227 218 / 0.14),
-    0 0 3rem 0.5rem rgb(127 227 218 / 0.16);
-
-  picture {
-    display: contents;
-  }
-
-  img {
-    width: auto;
-    height: calc(var(--disc, 6rem) * 0.8);
-  }
-}
-
-.mascot .mascot-disc img {
-  width: auto;
-  height: calc(var(--disc, 6rem) * 0.8);
 }
 
 // ---------- Dot seahorse (M3-E: donate block, 404) ----------

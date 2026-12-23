@@ -14,7 +14,7 @@ export function restoreMotion() {
   }
 }
 
-export function setPaused(paused) {
+function setPaused(paused) {
   root.classList.toggle('motion-paused', paused);
   try {
     sessionStorage.setItem(KEY, paused ? '1' : '0');

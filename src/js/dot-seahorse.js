@@ -31,7 +31,7 @@ import { joinGl, claimGl, ownsGl, leaveGl, NOISE, PUSH, CALM, PLACE, FRAG, breat
 
 const COUNT = { phone: 3000, wide: 6000 };
 // The still picture's frame, in units of the seahorse's height. Same numbers in tools/hero-still.mjs.
-export const SEA_FRAME = { w: 0.8, h: 1.12 };
+const SEA_FRAME = { w: 0.8, h: 1.12 };
 const BODY_PHONE = 2.2; // rerun tools/hero-still.mjs in donate mode after a change
 const LOOP = 16; // s, the 404's drift apart and back
 

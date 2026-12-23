@@ -3,11 +3,8 @@
 // All random numbers are seeded, so the shape is identical on every load and in the still picture.
 import seahorseSvg from '../shapes/seahorse.svg?raw';
 import logoSvg from '../shapes/logo-stacked.svg?raw';
-import { SEA, LOGO } from './dot-palette.js'; // C1: seahorse + logo palette (the submarine keeps the colours below)
+import { SEA, LOGO, MIST, TURQ, LIGHT } from './dot-palette.js';
 
-const MIST = [234, 244, 244]; // mist-100 #EAF4F4
-const TURQ = [43, 196, 184]; // turquoise-500 #2BC4B8
-const LIGHT = [127, 227, 218]; // turquoise-300 #7FE3DA
 const CORAL = [255, 131, 97]; // coral-400 #FF8361
 const TAU = Math.PI * 2;
 
