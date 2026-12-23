@@ -154,6 +154,8 @@ a {
   color: inherit;
 }
 
+// The ring lies outside the element, so the surface behind it decides its colour: every dark surface sets --focus to
+// amber, everything else gets navy. Buttons and links never set it themselves.
 :focus-visible {
   outline: 3px solid var(--focus, var(--dc-focus-navy));
   outline-offset: 3px;
@@ -211,6 +213,11 @@ a {
   &:focus {
     transform: none;
   }
+
+  // Home and 404: it lies on the dark hero and the dark page
+  body:not(.page-light) > & {
+    --focus: var(--dc-focus-amber);
+  }
 }
 
 main:focus {
@@ -243,8 +250,6 @@ main:focus {
   background: var(--dc-turquoise-500);
   color: var(--dc-abyss-950);
 
-  --focus: var(--dc-focus-amber);
-
   &:hover {
     background: var(--dc-turquoise-300);
   }
@@ -253,8 +258,6 @@ main:focus {
 .btn--outline {
   border-color: var(--dc-mist-300);
   color: var(--dc-mist-100);
-
-  --focus: var(--dc-focus-amber);
 
   &:hover {
     border-color: var(--dc-mist-100);
@@ -278,8 +281,6 @@ main:focus {
 .btn--coral {
   background: var(--dc-coral-400);
   color: var(--dc-abyss-950);
-
-  --focus: var(--dc-focus-amber);
 
   &:hover {
     background: #ffa184;
@@ -2162,10 +2163,6 @@ main:focus {
     background: transparent;
     border-color: var(--dc-slate-600);
   }
-
-  .site-nav__cta {
-    --focus: var(--dc-focus-navy);
-  }
 }
 
 @media (max-width: 63.99em) {
@@ -3229,7 +3226,8 @@ input[type='radio'] {
   font-size: var(--step-small);
 }
 
-.form [aria-invalid='true'][type='radio'] {
+// not while it has the focus: the focus ring shows then
+.form [aria-invalid='true'][type='radio']:not(:focus-visible) {
   outline: 2px solid var(--dc-error-700);
   outline-offset: 1px;
 }
