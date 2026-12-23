@@ -4,6 +4,9 @@
 // messages next to each field (aria-invalid + aria-describedby), an error summary that takes focus,
 // and the success state. M4-3 replaces the success step with a real request.
 
+import { successRing } from './ring.js';
+import { rollTo } from './roll.js';
+
 const NBSP = '\u00A0';
 const num = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
 // a@b.cc: one @, no spaces, a dot in the domain part
@@ -220,11 +223,17 @@ export function initForms() {
         form.hidden = true;
         success.hidden = false;
         success.focus();
+        // the page got shorter, and Safari's own focus scroll can leave a phone just below the message (donation form)
+        if (success.getBoundingClientRect().top < 0) success.scrollIntoView({ block: 'center' });
+        successRing(success); // M3-G7: after the message and the focus, so it delays neither
         button.textContent = label;
         button.disabled = false;
       }, 400);
     });
   });
+
+  // module 4: the server sends the page back with the success block already open (never so in module 3)
+  document.querySelectorAll('[data-form-success]:not([hidden])').forEach(successRing);
 
   initContactExtras();
   initRegisterExtras();
@@ -266,7 +275,8 @@ function initRegisterExtras() {
   const out = (k) => sum.querySelector(`[data-sum-${k}]`);
   const inline = form.querySelector('[data-sum-inline]');
 
-  const update = () => {
+  // M3-G7: the total rolls to its new value when the visitor changes something (roll.js), never at load
+  const update = (setTotal = rollTo) => {
     const exp = selectedExpedition(form);
     const n = Number(count.value);
     const okCount = Number.isInteger(n) && n >= 1 && n <= 4;
@@ -277,14 +287,15 @@ function initRegisterExtras() {
     out('name').textContent = exp ? exp.name : '–';
     out('date').textContent = exp ? exp.date : '–';
     out('count').textContent = okCount ? String(n) : '–';
-    out('total').textContent = exp && okCount ? `${num(n * exp.price)}${NBSP}€` : '–';
-    if (inline) inline.textContent = out('total').textContent; // M3-C2: the same total right before the button (phones/tablets)
+    const total = exp && okCount ? `${num(n * exp.price)}${NBSP}€` : '–';
+    setTotal(out('total'), total);
+    if (inline) setTotal(inline, total); // M3-C2: the same total right before the button (phones/tablets)
   };
 
   const slug = new URLSearchParams(location.search).get('ekspeditsioon');
   const opt = slug && [...sel.options].find((o) => o.value === slug);
   if (opt && !opt.disabled) sel.value = slug;
-  update();
+  update((el, text) => { el.textContent = text; });
   if (opt && opt.disabled) {
     // a full expedition from a link: not selectable, say why next to the field
     setError(form, 'ekspeditsioon', 'Sellele ekspeditsioonile enam vabu kohti pole. Vali mõni teine või kirjuta meile ootenimekirja jaoks.');
@@ -293,7 +304,7 @@ function initRegisterExtras() {
     if (sel.value) setError(form, 'ekspeditsioon', '');
     update();
   });
-  count.addEventListener('input', update);
+  count.addEventListener('input', () => update());
 }
 
 // Donation: the own-amount field shows only for "Muu summa"; the button names the sum.

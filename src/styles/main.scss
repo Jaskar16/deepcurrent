@@ -1845,11 +1845,27 @@ input[type='radio'] {
   line-height: 1.1;
   letter-spacing: -0.02em;
 }
+// M3-G7: a total that rolls to its new value (roll.js): the real text is only invisible, .roll is the copy on top of it
+.is-rolling { opacity: 0; }
+.roll {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.roll__cell {
+  position: absolute;
+  white-space: pre;
+  clip-path: inset(0 -0.1em); // one row high; a little room at the sides for the figures' own overhang
+}
+.roll__strip { display: block; }
 .no-js .form__total { display: none; } // the total needs the script
 @media (min-width: 64em) { .form__total { display: none; } }
 .form__note { color: var(--dc-slate-600); font-size: var(--step-small); max-width: 40em; }
 
 .form-success {
+  position: relative;
+  isolation: isolate; // the ring lies between the card and its words
   display: grid;
   gap: var(--space-m);
   max-width: 44rem;
@@ -1859,6 +1875,22 @@ input[type='radio'] {
   background: var(--dc-white);
   &:focus { outline: none; }
   &:focus-visible { outline: 3px solid var(--dc-focus-navy); outline-offset: 3px; }
+}
+// M3-G7: one sonar ring behind the message (ring.js)
+.form-success__ring {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  width: 22rem;
+  max-width: none;
+  height: 22rem;
+  margin: -11rem 0 0 -11rem;
+  fill: none;
+  stroke: var(--dc-turquoise-500);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+  pointer-events: none;
 }
 .form-success__text { font-size: 1.125rem; font-weight: 500; }
 .form-success__actions { display: flex; flex-wrap: wrap; gap: var(--space-s); }
