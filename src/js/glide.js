@@ -17,21 +17,29 @@ export function stopGlide(list) {
 }
 
 export function glide(list, change) {
-  if (reduce.matches) { stopGlide(list); change(); return; }
+  if (reduce.matches) {
+    stopGlide(list);
+    change();
+    return;
+  }
   const rows = [...list.children];
   const onScreen = (r) => r.height > 0 && r.bottom > 0 && r.top < innerHeight;
   const top0 = list.getBoundingClientRect().top;
-  const before = new Map(rows.map((li) => {
-    const r = li.getBoundingClientRect(); // height 0 = not shown
-    return [li, { shown: r.height > 0, seen: onScreen(r), y: r.top - top0, opacity: getComputedStyle(li).opacity }];
-  }));
+  const before = new Map(
+    rows.map((li) => {
+      const r = li.getBoundingClientRect(); // height 0 = not shown
+      return [li, { shown: r.height > 0, seen: onScreen(r), y: r.top - top0, opacity: getComputedStyle(li).opacity }];
+    }),
+  );
   stopGlide(list);
   change();
 
   const top1 = list.getBoundingClientRect().top;
   const moves = [];
   for (const li of rows) {
-    const r = li.getBoundingClientRect(), was = before.get(li), seen = onScreen(r);
+    const r = li.getBoundingClientRect(),
+      was = before.get(li),
+      seen = onScreen(r);
     if (!r.height || !(seen || was.seen)) continue; // gone, or off the screen before and after
     let dy = was.shown ? was.y - (r.top - top1) : 0;
     if (!was.seen) dy = Math.max(-r.bottom, Math.min(innerHeight - r.top, dy));
@@ -41,5 +49,7 @@ export function glide(list, change) {
   if (!moves.length) return;
   list.classList.add('is-gliding');
   const mine = (running = moves.map(([li, from]) => li.animate([from, { transform: 'none', opacity: 1 }], TIMING)));
-  Promise.allSettled(mine.map((a) => a.finished)).then(() => { if (running === mine) stopGlide(list); });
+  Promise.allSettled(mine.map((a) => a.finished)).then(() => {
+    if (running === mine) stopGlide(list);
+  });
 }

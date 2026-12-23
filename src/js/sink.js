@@ -18,12 +18,17 @@ const moverOf = (el) => el.querySelector('.depth-scale__sink');
 
 function settle(el) {
   el.classList.add('is-sunk');
-  moverOf(el).getAnimations().forEach((a) => a.cancel());
+  moverOf(el)
+    .getAnimations()
+    .forEach((a) => a.cancel());
 }
 
 function sink(el) {
   if (isSunk(el)) return;
-  if (reduce.matches) { settle(el); return; }
+  if (reduce.matches) {
+    settle(el);
+    return;
+  }
   const num = el.querySelector('[data-sink-num]');
   const end = depthPercent(Number(el.dataset.sink));
   const move = moverOf(el).animate({ transform: 'none' }, TIMING); // from the CSS start state to the pin's own place
@@ -46,12 +51,17 @@ export function initSink() {
   if (!root.classList.contains('sink')) return; // no start state on the page (too late, or the head script is missing)
   root.dataset.sinkReady = '';
   // what is watched = the number, or the scale where only the pin moves
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      io.unobserve(e.target);
-      sink(e.target.closest('[data-sink]'));
-    }
-  }, { threshold: 0.9 });
-  document.querySelectorAll('[data-sink]').forEach((el) => io.observe(el.querySelector('[data-sink-num]') ?? el.querySelector('.depth-scale')));
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        io.unobserve(e.target);
+        sink(e.target.closest('[data-sink]'));
+      }
+    },
+    { threshold: 0.9 },
+  );
+  document
+    .querySelectorAll('[data-sink]')
+    .forEach((el) => io.observe(el.querySelector('[data-sink-num]') ?? el.querySelector('.depth-scale')));
 }

@@ -27,7 +27,15 @@ function marks(el) {
     const digit = /\d/.test(ch);
     if (digit) place -= 1;
     const lone = digit && !/\d/.test((text[i - 1] ?? '') + (text[i + 1] ?? ''));
-    out.set(digit ? place : ch, { ch, digit, lone, row: digit ? Number(ch) + 1 : 0, x: r.left, top: r.top, height: r.height });
+    out.set(digit ? place : ch, {
+      ch,
+      digit,
+      lone,
+      row: digit ? Number(ch) + 1 : 0,
+      x: r.left,
+      top: r.top,
+      height: r.height,
+    });
   });
   return out;
 }
@@ -35,11 +43,16 @@ function marks(el) {
 // the same, but in the middle of a roll
 function marksNow(run) {
   const left = run.layer.getBoundingClientRect().left;
-  return new Map(run.cells.map(({ key, cell, strip, x, digit, height }) => [key, {
-    digit,
-    x: left + x + new DOMMatrix(getComputedStyle(cell).transform).e,
-    row: strip ? -new DOMMatrix(getComputedStyle(strip).transform).f / height : 0,
-  }]));
+  return new Map(
+    run.cells.map(({ key, cell, strip, x, digit, height }) => [
+      key,
+      {
+        digit,
+        x: left + x + new DOMMatrix(getComputedStyle(cell).transform).e,
+        row: strip ? -new DOMMatrix(getComputedStyle(strip).transform).f / height : 0,
+      },
+    ]),
+  );
 }
 
 function stop(el) {
@@ -53,7 +66,11 @@ function stop(el) {
 
 export function rollTo(el, text) {
   if (el.textContent === text) return;
-  const can = el.animate && el.getClientRects().length && /\d/.test(text) && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const can =
+    el.animate &&
+    el.getClientRects().length &&
+    /\d/.test(text) &&
+    !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const run = running.get(el);
   const before = can ? (run ? marksNow(run) : marks(el)) : null;
   stop(el);
@@ -62,7 +79,9 @@ export function rollTo(el, text) {
 
   const after = marks(el);
   const layer = el.cloneNode(false);
-  [...layer.attributes].forEach((a) => { if (a.name !== 'class') layer.removeAttribute(a.name); });
+  [...layer.attributes].forEach((a) => {
+    if (a.name !== 'class') layer.removeAttribute(a.name);
+  });
   layer.classList.add('roll');
   layer.setAttribute('aria-hidden', 'true');
   el.after(layer);
@@ -80,13 +99,24 @@ export function rollTo(el, text) {
     const x = (a ? a.x : b.x - shift) - box.left;
     const cell = document.createElement('span');
     cell.className = 'roll__cell';
-    Object.assign(cell.style, { left: `${x}px`, top: `${first.top - (height - first.height) / 2 - box.top}px`, height: `${height}px`, lineHeight: `${height}px` });
+    Object.assign(cell.style, {
+      left: `${x}px`,
+      top: `${first.top - (height - first.height) / 2 - box.top}px`,
+      height: `${height}px`,
+      lineHeight: `${height}px`,
+    });
     let strip;
     if (digit) {
       strip = document.createElement('span');
       strip.className = 'roll__strip';
       strip.textContent = a?.lone ? STRIP_LONE : STRIP;
-      strip.animate([{ transform: `translateY(${-(b ? b.row : 0) * height}px)` }, { transform: `translateY(${-(a ? a.row : 0) * height}px)` }], TIMING);
+      strip.animate(
+        [
+          { transform: `translateY(${-(b ? b.row : 0) * height}px)` },
+          { transform: `translateY(${-(a ? a.row : 0) * height}px)` },
+        ],
+        TIMING,
+      );
       cell.append(strip);
     } else {
       cell.textContent = a.ch;

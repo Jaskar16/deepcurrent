@@ -17,7 +17,20 @@ const approval = readJson('src/content/APPROVAL.json');
 // Alt texts: unchanged copy of moodul2/alt-tekstid.json (so moodul3 builds on its own).
 const altTexts = readJson('src/data/alt-tekstid.json').alt;
 
-const MONTHS = ['jaanuar', 'veebruar', 'märts', 'aprill', 'mai', 'juuni', 'juuli', 'august', 'september', 'oktoober', 'november', 'detsember'];
+const MONTHS = [
+  'jaanuar',
+  'veebruar',
+  'märts',
+  'aprill',
+  'mai',
+  'juuni',
+  'juuli',
+  'august',
+  'september',
+  'oktoober',
+  'november',
+  'detsember',
+];
 const NBSP = '\u00A0';
 
 // 2300 -> "2 300" (Estonian thousands separator, no-break space so a number never splits)
@@ -42,7 +55,13 @@ const SLIDE_TEXT = {
 
 // Filter keys (URL query values) for /ekspeditsioonid/. Ranges per copy-et.md section 2:
 // "kuni" includes the limit (<=), "üle 4 000" = > 4 000.
-const slugify = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const slugify = (t) =>
+  t
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
 const DEPTH_BANDS = [
   { key: 'kuni-1000', label: `Kuni 1${NBSP}000 m`, test: (m) => m <= 1000 },
   { key: '1000-4000', label: `1${NBSP}000–4${NBSP}000 m`, test: (m) => m > 1000 && m <= 4000 },
@@ -94,7 +113,8 @@ const site = {
   all,
   total: all.length,
   categories: unique(expeditions.map((e) => e.kategooria)).map((name) => ({ name, key: slugify(name) })),
-  oceans: unique(expeditions.map((e) => e.ookean)).map((name) => ({ name, key: slugify(name), count: countBy('ookean', name) }))
+  oceans: unique(expeditions.map((e) => e.ookean))
+    .map((name) => ({ name, key: slugify(name), count: countBy('ookean', name) }))
     .sort((a, b) => b.count - a.count),
   depthBands: DEPTH_BANDS.map((b) => ({ ...b, count: all.filter((e) => e.depthKey === b.key).length })),
   dayBands: DAY_BANDS.map((b) => ({ ...b, count: all.filter((e) => e.daysKey === b.key).length })),
@@ -110,7 +130,10 @@ for (const e of all) {
   const dir = resolve(root, 'ekspeditsioonid', e.slug);
   mkdirSync(dir, { recursive: true });
   const file = resolve(dir, 'index.html');
-  writeFileSync(file, `<!-- GENERATED from src/pages/expedition.html by vite.config.js. Do not edit. -->\n${detailTemplate}`);
+  writeFileSync(
+    file,
+    `<!-- GENERATED from src/pages/expedition.html by vite.config.js. Do not edit. -->\n${detailTemplate}`,
+  );
   detailInputs[`exp-${e.slug}`] = file;
 }
 
@@ -133,9 +156,12 @@ function approvalWarning() {
     buildStart() {
       const open = [];
       if (!approval.copyApproved) open.push('copy-et.md text is an UNAPPROVED draft (copyApproved: false)');
-      if (!approval.logoFinal) open.push('the L5 logo set is not yet accepted by Jaskar (logoFinal: false; open: 16 px verdict)');
+      if (!approval.logoFinal)
+        open.push('the L5 logo set is not yet accepted by Jaskar (logoFinal: false; open: 16 px verdict)');
       if (open.length) {
-        this.warn(`\n\n  !! DeepCurrent APPROVAL.json: ${open.join('; ')}.\n  !! Not ready to package. Flip the flags in src/content/APPROVAL.json only after Jaskar's yes.\n`);
+        this.warn(
+          `\n\n  !! DeepCurrent APPROVAL.json: ${open.join('; ')}.\n  !! Not ready to package. Flip the flags in src/content/APPROVAL.json only after Jaskar's yes.\n`,
+        );
       }
     },
   };

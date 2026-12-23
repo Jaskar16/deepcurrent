@@ -18,17 +18,32 @@ export function initSway() {
   let seen = false;
 
   const sync = () => {
-    if (reduce.matches) { run?.cancel(); run = undefined; return; }
+    if (reduce.matches) {
+      run?.cancel();
+      run = undefined;
+      return;
+    }
     const move = seen && !isPaused() && switches.some((b) => !b.hidden);
-    if (!move) { run?.pause(); return; }
-    run ??= box.animate(Array.from({ length: 33 }, (_, i) => {
-      const a = (i / 32) * Math.PI * 2;
-      return { transform: `translateY(${(-RISE * (1 - Math.cos(a)) / 2).toFixed(3)}%) rotate(${(-TURN * Math.sin(a)).toFixed(3)}deg)` };
-    }), { duration: LOOP, iterations: Infinity });
+    if (!move) {
+      run?.pause();
+      return;
+    }
+    run ??= box.animate(
+      Array.from({ length: 33 }, (_, i) => {
+        const a = (i / 32) * Math.PI * 2;
+        return {
+          transform: `translateY(${((-RISE * (1 - Math.cos(a))) / 2).toFixed(3)}%) rotate(${(-TURN * Math.sin(a)).toFixed(3)}deg)`,
+        };
+      }),
+      { duration: LOOP, iterations: Infinity },
+    );
     run.play();
   };
 
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; sync(); }).observe(box);
+  new IntersectionObserver(([e]) => {
+    seen = e.isIntersecting;
+    sync();
+  }).observe(box);
   const hidden = new MutationObserver(sync);
   switches.forEach((b) => hidden.observe(b, { attributes: true, attributeFilter: ['hidden'] }));
   document.addEventListener('dc:motion', sync);

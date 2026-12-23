@@ -14,7 +14,14 @@ export function joinGl(owner, { freeze = false } = {}) {
   if (!gl) {
     const canvas = document.createElement('canvas');
     canvas.setAttribute('aria-hidden', 'true');
-    const context = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, preserveDrawingBuffer: freeze });
+    const context = canvas.getContext('webgl2', {
+      alpha: true,
+      antialias: false,
+      depth: false,
+      stencil: false,
+      premultipliedAlpha: true,
+      preserveDrawingBuffer: freeze,
+    });
     if (!context) return null; // the still pictures stay
     const renderer = new WebGLRenderer({ canvas, context, alpha: true });
     renderer.setClearColor(0x000000, 0);
@@ -100,4 +107,5 @@ export const FRAG = /* glsl */ `
   }`;
 
 // Setup in short steps: the main thread gets a break between them.
-export const breathe = () => new Promise((r) => (window.scheduler && scheduler.yield ? scheduler.yield().then(r) : setTimeout(r, 0)));
+export const breathe = () =>
+  new Promise((r) => (window.scheduler && scheduler.yield ? scheduler.yield().then(r) : setTimeout(r, 0)));

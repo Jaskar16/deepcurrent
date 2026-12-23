@@ -16,12 +16,15 @@ export function successRing(block) {
     ring.setAttribute('focusable', 'false');
     ring.innerHTML = RING;
     block.append(ring);
-    const run = ring.animate([
-      { transform: 'scale(0.08)', opacity: 0 },
-      { opacity: 1, offset: 0.12 },
-      { opacity: 0.8, offset: 0.6 },
-      { transform: 'none', opacity: 0 },
-    ], { duration: 1200, easing: 'cubic-bezier(0.25, 0.6, 0.4, 1)' });
+    const run = ring.animate(
+      [
+        { transform: 'scale(0.08)', opacity: 0 },
+        { opacity: 1, offset: 0.12 },
+        { opacity: 0.8, offset: 0.6 },
+        { transform: 'none', opacity: 0 },
+      ],
+      { duration: 1200, easing: 'cubic-bezier(0.25, 0.6, 0.4, 1)' },
+    );
     run.onfinish = () => ring.remove();
   });
   io.observe(block);

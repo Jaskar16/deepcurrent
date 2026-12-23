@@ -27,28 +27,47 @@ export function initCarousel() {
 
   const goTo = (i) => {
     const index = Math.max(0, Math.min(slides.length - 1, i));
-    track.scrollTo({ left: slides[index].offsetLeft - slides[0].offsetLeft, behavior: reduce.matches ? 'auto' : 'smooth' });
+    track.scrollTo({
+      left: slides[index].offsetLeft - slides[0].offsetLeft,
+      behavior: reduce.matches ? 'auto' : 'smooth',
+    });
     update(index);
   };
 
   let ticking = false;
-  track.addEventListener('scroll', () => {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(() => {
-      ticking = false;
-      update(Math.round(track.scrollLeft / track.clientWidth));
-    });
-  }, { passive: true });
+  track.addEventListener(
+    'scroll',
+    () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        update(Math.round(track.scrollLeft / track.clientWidth));
+      });
+    },
+    { passive: true },
+  );
 
   prev.addEventListener('click', () => goTo(current - 1));
   next.addEventListener('click', () => goTo(current + 1));
   thumbs.forEach((t, k) => t.addEventListener('click', () => goTo(k)));
   track.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight') { e.preventDefault(); goTo(current + 1); }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); }
-    if (e.key === 'Home') { e.preventDefault(); goTo(0); }
-    if (e.key === 'End') { e.preventDefault(); goTo(slides.length - 1); }
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      goTo(current + 1);
+    }
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      goTo(current - 1);
+    }
+    if (e.key === 'Home') {
+      e.preventDefault();
+      goTo(0);
+    }
+    if (e.key === 'End') {
+      e.preventDefault();
+      goTo(slides.length - 1);
+    }
   });
   update(0);
 }

@@ -7,12 +7,20 @@ const root = document.documentElement;
 export const isPaused = () => root.classList.contains('motion-paused');
 
 export function restoreMotion() {
-  try { if (sessionStorage.getItem(KEY) === '1') root.classList.add('motion-paused'); } catch { /* storage blocked: not remembered */ }
+  try {
+    if (sessionStorage.getItem(KEY) === '1') root.classList.add('motion-paused');
+  } catch {
+    /* storage blocked: not remembered */
+  }
 }
 
 export function setPaused(paused) {
   root.classList.toggle('motion-paused', paused);
-  try { sessionStorage.setItem(KEY, paused ? '1' : '0'); } catch { /* storage blocked */ }
+  try {
+    sessionStorage.setItem(KEY, paused ? '1' : '0');
+  } catch {
+    /* storage blocked */
+  }
   document.dispatchEvent(new CustomEvent('dc:motion', { detail: { paused } }));
 }
 

@@ -8,7 +8,23 @@
 // - Watchdog: under 25 fps for two 2-second windows -> the still picture comes back.
 // - Test hooks: ?freeze (one frame, &sea-t=seconds, &sea-push=x,y in stage px), &bare (no edge fade, for the still);
 //   window.__sea = counters for the frame checks.
-import { Scene, Camera, Points, BufferGeometry, BufferAttribute, ShaderMaterial, CustomBlending, OneFactor, OneMinusSrcAlphaFactor, Vector2, Vector3, Vector4, Matrix3, Matrix4, Euler } from 'three';
+import {
+  Scene,
+  Camera,
+  Points,
+  BufferGeometry,
+  BufferAttribute,
+  ShaderMaterial,
+  CustomBlending,
+  OneFactor,
+  OneMinusSrcAlphaFactor,
+  Vector2,
+  Vector3,
+  Vector4,
+  Matrix3,
+  Matrix4,
+  Euler,
+} from 'three';
 import { seahorse, random } from './hero-shapes.js';
 import { isPaused, initMotionButton } from './motion.js';
 import { joinGl, claimGl, ownsGl, leaveGl, NOISE, PUSH, CALM, PLACE, FRAG, breathe } from './dots-gl.js';
@@ -53,9 +69,15 @@ const VERT = /* glsl */ `
   }`;
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-const smooth = (x, a, b) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const smooth = (x, a, b) => {
+  const t = clamp((x - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+};
 // 404 loop: together 0-5 s, drifting apart 5-8.5 s, apart until 10.5 s, back together by 14 s
-const apartAt = (t) => { const p = t % LOOP; return smooth(p, 5, 8.5) * (1 - smooth(p, 10.5, 14)); };
+const apartAt = (t) => {
+  const p = t % LOOP;
+  return smooth(p, 5, 8.5) * (1 - smooth(p, 10.5, 14));
+};
 
 export async function startSeahorse(host) {
   const params = new URLSearchParams(location.search);
@@ -66,14 +88,19 @@ export async function startSeahorse(host) {
   const still = stage.querySelector('.dots__still');
   const area = host.closest('section, main') || host; // the pointer works over the whole block, not only the seahorse
   const button = area.querySelector('.dots__motion'); // outside the aria-hidden stage, beside the block's own button
-  const kind = matchMedia('(max-width: 47.99em), (max-height: 31.99em) and (pointer: coarse)').matches ? 'phone' : 'wide';
+  const kind = matchMedia('(max-width: 47.99em), (max-height: 31.99em) and (pointer: coarse)').matches
+    ? 'phone'
+    : 'wide';
   const N = COUNT[kind];
   const stats = { state: 'loading', frames: 0, count: N, jsMs: 0, dpr: 1, apart: 0 };
   window.__sea = stats;
 
   const owner = { release: () => owner.onRelease?.(), lost: () => owner.onLost?.() };
   const gl = joinGl(owner, { freeze });
-  if (!gl) { stats.state = 'no-webgl'; return; }
+  if (!gl) {
+    stats.state = 'no-webgl';
+    return;
+  }
   const { canvas, context, renderer } = gl;
   let broken = false;
 
@@ -90,15 +117,29 @@ export async function startSeahorse(host) {
   for (let i = 0; i < rnd.length; i++) rnd[i] = R();
   geo.setAttribute('aRnd', new BufferAttribute(rnd, 3));
   const u = {
-    uView: { value: new Vector2() }, uSea: { value: new Vector3() }, uRot: { value: new Matrix3() }, uTime: { value: 0 },
-    uDpr: { value: 1 }, uDot: { value: 1 }, uApart: { value: 0 }, uBody: { value: 1 }, uFade: { value: bare ? 0 : 1 },
+    uView: { value: new Vector2() },
+    uSea: { value: new Vector3() },
+    uRot: { value: new Matrix3() },
+    uTime: { value: 0 },
+    uDpr: { value: 1 },
+    uDot: { value: 1 },
+    uApart: { value: 0 },
+    uBody: { value: 1 },
+    uFade: { value: bare ? 0 : 1 },
     uPush: { value: [0, 1, 2, 3].map(() => new Vector4(-9999, -9999, 0, 1)) },
     uText: { value: new Vector4(-1e4, -1e4, -1e4, -1e4) }, // the pause button's box when it sits over the stage (layout)
     uTop: { value: -1e4 },
   };
   const material = new ShaderMaterial({
-    vertexShader: VERT, fragmentShader: FRAG, uniforms: u, depthTest: false, depthWrite: false, transparent: true,
-    blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor,
+    vertexShader: VERT,
+    fragmentShader: FRAG,
+    uniforms: u,
+    depthTest: false,
+    depthWrite: false,
+    transparent: true,
+    blending: CustomBlending,
+    blendSrc: OneFactor,
+    blendDst: OneMinusSrcAlphaFactor,
   });
   const points = new Points(geo, material);
   points.frustumCulled = false;
@@ -112,20 +153,24 @@ export async function startSeahorse(host) {
   const layout = () => {
     const box = stage.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, bare ? 3 : 2);
-    if (ownsGl(owner)) { renderer.setPixelRatio(dpr); renderer.setSize(box.width, box.height, false); }
+    if (ownsGl(owner)) {
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(box.width, box.height, false);
+    }
     stats.dpr = dpr;
     u.uDpr.value = dpr;
     u.uView.value.set(box.width, box.height);
     H = Math.min(box.width / SEA_FRAME.w, box.height / SEA_FRAME.h);
     u.uSea.value.set(box.width / 2, box.height / 2, H);
-    u.uDot.value = H * 0.0030 * Math.sqrt(24000 / N);
+    u.uDot.value = H * 0.003 * Math.sqrt(24000 / N);
     // M3-G6: only 110 px tall there, the shaded body read dark. Same dots, same palette, more opaque. The still picture is
     // drawn with this value too (13-dot-seahorse-donate-phone*), so the swap to the canvas shows no jump.
     u.uBody.value = !lost && narrow.matches ? BODY_PHONE : 1;
     // a pause button over the stage (donate block, desktop): the dots near it fade out, so it never sits on them
     const b = button && !button.hidden ? button.getBoundingClientRect() : null;
     const over = b && b.right > box.left && b.left < box.right && b.bottom > box.top && b.top < box.bottom;
-    if (over) u.uText.value.set(b.left - box.left - 6, b.top - box.top - 6, b.right - box.left + 6, b.bottom - box.top + 6);
+    if (over)
+      u.uText.value.set(b.left - box.left - 6, b.top - box.top - 6, b.right - box.left + 6, b.bottom - box.top + 6);
     else u.uText.value.set(-1e4, -1e4, -1e4, -1e4);
   };
 
@@ -179,17 +224,31 @@ export async function startSeahorse(host) {
       const at = (params.get('sea-push') || '').split(',').map(Number);
       if (at.length === 2) {
         const r = stage.getBoundingClientRect();
-        Object.assign(pointer, { x: at[0] + r.left, y: at[1] + r.top, s: 1, on: true, trail: pointer.trail.map(() => [...at]) });
+        Object.assign(pointer, {
+          x: at[0] + r.left,
+          y: at[1] + r.top,
+          s: 1,
+          on: true,
+          trail: pointer.trail.map(() => [...at]),
+        });
         stepPointer(0.0001, 0);
       }
       draw();
       still.classList.add('is-replaced');
     };
-    if (button) { initMotionButton(button); button.hidden = bare; }
+    if (button) {
+      initMotionButton(button);
+      button.hidden = bare;
+    }
     stats.state = 'frozen';
-    stats.freezeAt = (t) => { time = t; show(); };
+    stats.freezeAt = (t) => {
+      time = t;
+      show();
+    };
     host.dataset.dots = `${host.dataset.dots} frozen`;
-    new IntersectionObserver(([e]) => { if (e.isIntersecting) show(); }).observe(stage);
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) show();
+    }).observe(stage);
     return;
   }
 
@@ -216,7 +275,10 @@ export async function startSeahorse(host) {
     if (ownsGl(owner)) canvas.classList.remove('is-on');
     if (button) button.hidden = true;
     leaveGl(owner);
-    setTimeout(() => { geo.dispose(); material.dispose(); }, 400);
+    setTimeout(() => {
+      geo.dispose();
+      material.dispose();
+    }, 400);
   };
   const watch = (ms) => {
     warm += ms;
@@ -246,16 +308,35 @@ export async function startSeahorse(host) {
     stats.jsMs += performance.now() - t0;
     ask();
   };
-  const ask = () => { if (!raf && alive && seen && !document.hidden && !isPaused() && ownsGl(owner)) raf = requestAnimationFrame(frame); };
-  const sleep = () => { cancelAnimationFrame(raf); raf = 0; };
-  const wake = () => { last = 0; windowMs = 0; windowFrames = 0; ask(); };
+  const ask = () => {
+    if (!raf && alive && seen && !document.hidden && !isPaused() && ownsGl(owner)) raf = requestAnimationFrame(frame);
+  };
+  const sleep = () => {
+    cancelAnimationFrame(raf);
+    raf = 0;
+  };
+  const wake = () => {
+    last = 0;
+    windowMs = 0;
+    windowFrames = 0;
+    ask();
+  };
   owner.onRelease = sleep;
   owner.onLost = () => stop('context-lost');
 
-  renderer.debug.onShaderError = () => { broken = true; };
+  renderer.debug.onShaderError = () => {
+    broken = true;
+  };
   if (context.getExtension('KHR_parallel_shader_compile')) await renderer.compileAsync(scene, camera);
-  if (broken || context.isContextLost()) { leaveGl(owner); stats.state = 'no-webgl'; return; }
-  if (button) { initMotionButton(button); button.hidden = false; }
+  if (broken || context.isContextLost()) {
+    leaveGl(owner);
+    stats.state = 'no-webgl';
+    return;
+  }
+  if (button) {
+    initMotionButton(button);
+    button.hidden = false;
+  }
   layout();
   stats.state = 'running';
   host.dataset.dotsState = 'running';
@@ -265,39 +346,85 @@ export async function startSeahorse(host) {
     const first = !still.classList.contains('is-replaced');
     take(first ? 'dots__canvas' : 'dots__canvas is-on');
     draw();
-    if (broken) { stop('no-webgl'); return; }
+    if (broken) {
+      stop('no-webgl');
+      return;
+    }
     if (first) {
       requestAnimationFrame(() => {
         canvas.classList.add('is-on');
-        setTimeout(() => { if (alive && ownsGl(owner)) { still.classList.add('is-replaced'); clock = 1; } }, 320);
+        setTimeout(() => {
+          if (alive && ownsGl(owner)) {
+            still.classList.add('is-replaced');
+            clock = 1;
+          }
+        }, 320);
       });
     }
   };
   observer = new IntersectionObserver(([e]) => {
     seen = e.isIntersecting;
-    if (!seen) { sleep(); return; }
+    if (!seen) {
+      sleep();
+      return;
+    }
     if (!ownsGl(owner)) show();
     wake();
   });
   observer.observe(stage);
-  resize = new ResizeObserver(() => { if (alive) { layout(); if (ownsGl(owner) && isPaused()) draw(); ask(); } });
+  resize = new ResizeObserver(() => {
+    if (alive) {
+      layout();
+      if (ownsGl(owner) && isPaused()) draw();
+      ask();
+    }
+  });
   resize.observe(stage);
   document.addEventListener('visibilitychange', () => (document.hidden ? sleep() : wake()));
-  document.addEventListener('dc:motion', () => { pointer.on = false; if (alive) { layout(); wake(); } });
-  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => { if (e.matches) stop('reduced-motion'); });
+  document.addEventListener('dc:motion', () => {
+    pointer.on = false;
+    if (alive) {
+      layout();
+      wake();
+    }
+  });
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => {
+    if (e.matches) stop('reduced-motion');
+  });
 
   const at = (x, y) => {
     if (isPaused()) return;
-    if (!pointer.on && Math.abs(pointer.s) < 0.05) { const r = stage.getBoundingClientRect(); pointer.trail.forEach((p) => { p[0] = x - r.left; p[1] = y - r.top; }); }
+    if (!pointer.on && Math.abs(pointer.s) < 0.05) {
+      const r = stage.getBoundingClientRect();
+      pointer.trail.forEach((p) => {
+        p[0] = x - r.left;
+        p[1] = y - r.top;
+      });
+    }
     pointer.x = x;
     pointer.y = y;
     pointer.on = true;
     ask();
   };
-  area.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') at(e.clientX, e.clientY); }, { passive: true });
-  area.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') pointer.on = false; }, { passive: true });
+  area.addEventListener(
+    'pointermove',
+    (e) => {
+      if (e.pointerType !== 'touch') at(e.clientX, e.clientY);
+    },
+    { passive: true },
+  );
+  area.addEventListener(
+    'pointerleave',
+    (e) => {
+      if (e.pointerType !== 'touch') pointer.on = false;
+    },
+    { passive: true },
+  );
   const touch = (e) => at(e.touches[0].clientX, e.touches[0].clientY);
-  const lift = () => { pointer.on = false; pointer.until = performance.now() + 260; };
+  const lift = () => {
+    pointer.on = false;
+    pointer.until = performance.now() + 260;
+  };
   area.addEventListener('touchstart', touch, { passive: true });
   area.addEventListener('touchmove', touch, { passive: true });
   area.addEventListener('touchend', lift, { passive: true });

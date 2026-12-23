@@ -33,7 +33,9 @@ function initMenu() {
     if (e.target.closest('a')) set(false);
   });
   // back to desktop width: reset the panel state
-  matchMedia('(min-width: 64em)').addEventListener('change', (e) => { if (e.matches) set(false); });
+  matchMedia('(min-width: 64em)').addEventListener('change', (e) => {
+    if (e.matches) set(false);
+  });
 }
 
 // ---------- Slider ----------
@@ -79,16 +81,29 @@ function initSlider() {
     if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 2) best = Math.max(best, slides.length - 1);
     update(best);
   };
-  track.addEventListener('scroll', () => {
-    if (!ticking) { ticking = true; requestAnimationFrame(measure); }
-  }, { passive: true });
+  track.addEventListener(
+    'scroll',
+    () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(measure);
+      }
+    },
+    { passive: true },
+  );
 
   prev.addEventListener('click', () => goTo(current - 1));
   next.addEventListener('click', () => goTo(current + 1));
   dots.forEach((d, i) => d.addEventListener('click', () => goTo(i)));
   track.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight') { e.preventDefault(); goTo(current + 1); }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); }
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      goTo(current + 1);
+    }
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      goTo(current - 1);
+    }
   });
   measure();
 }
@@ -108,16 +123,22 @@ function gaugeRing(gauge) {
     if (!el || still.matches) return;
     clearTimeout(timer);
     const wait = last + RING_GAP - performance.now();
-    if (wait > 0) { timer = setTimeout(ring, wait); return; }
+    if (wait > 0) {
+      timer = setTimeout(ring, wait);
+      return;
+    }
     last = performance.now();
     run?.cancel();
     el.style.setProperty('--ring-at', gauge.style.getPropertyValue('--depth'));
-    run = el.animate([
-      { transform: 'scale(0.2)', opacity: 0 },
-      { opacity: 1, offset: 0.12 },
-      { opacity: 0.85, offset: 0.7 },
-      { transform: 'none', opacity: 0 },
-    ], { duration: 1100, easing: 'cubic-bezier(0.25, 0.6, 0.4, 1)' });
+    run = el.animate(
+      [
+        { transform: 'scale(0.2)', opacity: 0 },
+        { opacity: 1, offset: 0.12 },
+        { opacity: 0.85, offset: 0.7 },
+        { transform: 'none', opacity: 0 },
+      ],
+      { duration: 1100, easing: 'cubic-bezier(0.25, 0.6, 0.4, 1)' },
+    );
   };
 }
 
@@ -138,12 +159,19 @@ function initGauge() {
   // No ring at load: the browser puts a reloaded page (or Back, or a #link) back at its place around the load event,
   // and that zone is where the visitor already is, not one they reached.
   let armed = false;
-  const arm = () => setTimeout(() => { armed = true; }, 300);
-  if (document.readyState === 'complete') arm(); else addEventListener('load', arm, { once: true });
+  const arm = () =>
+    setTimeout(() => {
+      armed = true;
+    }, 300);
+  if (document.readyState === 'complete') arm();
+  else addEventListener('load', arm, { once: true });
 
   const render = () => {
     ticking = false;
-    if (!visible.matches) { lastZone = -1; return; }
+    if (!visible.matches) {
+      lastZone = -1;
+      return;
+    }
     const mid = window.innerHeight / 2;
     let depth = 0;
     for (const s of sections) {
@@ -168,7 +196,10 @@ function initGauge() {
     }
   };
   const request = () => {
-    if (!ticking) { ticking = true; requestAnimationFrame(render); }
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(render);
+    }
   };
   window.addEventListener('scroll', request, { passive: true });
   window.addEventListener('resize', request, { passive: true });
@@ -190,14 +221,22 @@ function initHero() {
     if (started) return;
     started = true;
     early.forEach((n) => removeEventListener(n, go));
-    import('./hero-dots.js').then((m) => m.startHeroDots(hero)).catch(() => { /* decorative: the still picture stays */ });
+    import('./hero-dots.js')
+      .then((m) => m.startHeroDots(hero))
+      .catch(() => {
+        /* decorative: the still picture stays */
+      });
   };
   const loaded = () => {
-    if (new URLSearchParams(location.search).has('freeze') || scrollY > 0) { go(); return; } // tests; reload half way down
+    if (new URLSearchParams(location.search).has('freeze') || scrollY > 0) {
+      go();
+      return;
+    } // tests; reload half way down
     early.forEach((n) => addEventListener(n, go, { passive: true }));
     setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 2000 }) : go()), HERO_DELAY);
   };
-  if (document.readyState === 'complete') loaded(); else addEventListener('load', loaded, { once: true });
+  if (document.readyState === 'complete') loaded();
+  else addEventListener('load', loaded, { once: true });
 }
 
 // ---------- Dot seahorse: donate block and 404 (M3-E) ----------
@@ -209,18 +248,33 @@ function initDots() {
   if (!hosts.length || matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) return;
   const freeze = new URLSearchParams(location.search).has('freeze');
   const watch = () => {
-    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-      if (!e.isIntersecting) return;
-      io.unobserve(e.target);
-      import('./dot-seahorse.js').then((m) => m.startSeahorse(e.target)).catch(() => { /* decorative: the still picture stays */ });
-    }), { rootMargin: '50% 0px' });
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          io.unobserve(e.target);
+          import('./dot-seahorse.js')
+            .then((m) => m.startSeahorse(e.target))
+            .catch(() => {
+              /* decorative: the still picture stays */
+            });
+        }),
+      { rootMargin: '50% 0px' },
+    );
     hosts.forEach((h) => io.observe(h));
   };
   const loaded = () => {
-    if (freeze) { watch(); return; }
-    setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(watch, { timeout: 2000 }) : watch()), HERO_DELAY);
+    if (freeze) {
+      watch();
+      return;
+    }
+    setTimeout(
+      () => (window.requestIdleCallback ? requestIdleCallback(watch, { timeout: 2000 }) : watch()),
+      HERO_DELAY,
+    );
   };
-  if (document.readyState === 'complete') loaded(); else addEventListener('load', loaded, { once: true });
+  if (document.readyState === 'complete') loaded();
+  else addEventListener('load', loaded, { once: true });
 }
 
 // M3-D2: the header is fixed while the hero is pinned (CSS, .hero-scroll + the pin query). At the hero's end it is
@@ -236,8 +290,10 @@ function initHeader() {
   // up under the fixed header (from then on the logo dots, the title and the buttons pass under it), with 24 px to spare
   // for scrolling that runs ahead of the page's script, after a 48 px ramp. That position is read from the layout on load
   // and resize only; on scroll only scrollY is read. Unpinned heroes never slide under the header: from = Infinity.
-  const RAMP = 48, LEAD = 24;
-  let from = Infinity, last = -1;
+  const RAMP = 48,
+    LEAD = 24;
+  let from = Infinity,
+    last = -1;
   const cover = () => {
     const p = Math.min(1, Math.max(0, (scrollY - (from - LEAD - RAMP)) / RAMP));
     if (p === last) return;
@@ -246,11 +302,20 @@ function initHeader() {
     header.classList.toggle('is-covered', p > 0);
   };
   const watch = () => {
-    header.style.setProperty('--header-release', `${Math.round(hero.getBoundingClientRect().bottom + scrollY - header.offsetHeight)}px`);
+    header.style.setProperty(
+      '--header-release',
+      `${Math.round(hero.getBoundingClientRect().bottom + scrollY - header.offsetHeight)}px`,
+    );
     io?.disconnect();
-    io = new IntersectionObserver(([e]) => header.classList.toggle('is-released', !e.isIntersecting && e.boundingClientRect.top < 0), { rootMargin: `-${header.offsetHeight}px 0px 0px 0px` });
+    io = new IntersectionObserver(
+      ([e]) => header.classList.toggle('is-released', !e.isIntersecting && e.boundingClientRect.top < 0),
+      { rootMargin: `-${header.offsetHeight}px 0px 0px 0px` },
+    );
     io.observe(hero);
-    from = getComputedStyle(pin).position === 'sticky' ? hero.getBoundingClientRect().top + scrollY + hero.offsetHeight - pin.offsetHeight : Infinity;
+    from =
+      getComputedStyle(pin).position === 'sticky'
+        ? hero.getBoundingClientRect().top + scrollY + hero.offsetHeight - pin.offsetHeight
+        : Infinity;
     cover();
   };
   watch();

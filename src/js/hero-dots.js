@@ -12,7 +12,23 @@
 // - Test hooks: ?freeze (one deterministic frame at time 0), &shape=0..2 (0 submarine, 1 seahorse, 2 logo),
 //   &push=x,y (a pushed-away frame, CSS px), &bare (shape only, for the still), &t=seconds; ?hero-slow (forces the
 //   watchdog); window.__hero = counters for the frame checks.
-import { Scene, Camera, Points, BufferGeometry, BufferAttribute, ShaderMaterial, CustomBlending, OneFactor, OneMinusSrcAlphaFactor, Vector2, Vector3, Vector4, Matrix4, Matrix3, Euler } from 'three';
+import {
+  Scene,
+  Camera,
+  Points,
+  BufferGeometry,
+  BufferAttribute,
+  ShaderMaterial,
+  CustomBlending,
+  OneFactor,
+  OneMinusSrcAlphaFactor,
+  Vector2,
+  Vector3,
+  Vector4,
+  Matrix4,
+  Matrix3,
+  Euler,
+} from 'three';
 import { submarine, seahorse, logo, order, shuffled, random, BOW, LOGO_ASPECT, SEA_ASPECT } from './hero-shapes.js';
 import { isPaused, initMotionButton } from './motion.js';
 import { joinGl, claimGl, ownsGl, leaveGl, NOISE, PUSH, CALM, PLACE, FRAG, breathe } from './dots-gl.js';
@@ -124,7 +140,10 @@ const ARC_VERT = /* glsl */ `
   }`;
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-const smooth = (x, a, b) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const smooth = (x, a, b) => {
+  const t = clamp((x - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+};
 // Scroll 0..1 -> morph 0..2. Each shape holds still for a part of the way, so it can be recognised.
 const morphAt = (p) => smooth(p, 0.1, 0.38) + smooth(p, 0.56, 0.84);
 
@@ -146,7 +165,11 @@ async function buildDots(N, kind) {
   const to = shuffled(N);
   const geo = new BufferGeometry();
   const sizes = new Float32Array(N * 3);
-  const names = [['position', 'normal', 'aSubC'], ['aSea', 'aSeaN', 'aSeaC'], ['aLogo', null, 'aLogoC']];
+  const names = [
+    ['position', 'normal', 'aSubC'],
+    ['aSea', 'aSeaN', 'aSeaC'],
+    ['aLogo', null, 'aLogoC'],
+  ];
   for (let s = 0; s < 3; s++) {
     const o = shapes[s];
     const from = order(o);
@@ -156,7 +179,10 @@ async function buildDots(N, kind) {
     for (let r = 0; r < N; r++) {
       const a = from[r];
       const b = to[r];
-      for (let j = 0; j < 3; j++) { p[b * 3 + j] = o.p[a * 3 + j]; n[b * 3 + j] = o.n[a * 3 + j]; }
+      for (let j = 0; j < 3; j++) {
+        p[b * 3 + j] = o.p[a * 3 + j];
+        n[b * 3 + j] = o.n[a * 3 + j];
+      }
       for (let j = 0; j < 4; j++) c[b * 4 + j] = o.c[a * 4 + j];
       sizes[b * 3 + s] = o.s[a];
     }
@@ -170,7 +196,8 @@ async function buildDots(N, kind) {
   return geo;
 }
 
-function buildArcs(A) { // logo: mid radii 5.8 / 14.0 / 23.85, thickness 3.79 / 4.60 / 5.40, relative to the outer arc
+function buildArcs(A) {
+  // logo: mid radii 5.8 / 14.0 / 23.85, thickness 3.79 / 4.60 / 5.40, relative to the outer arc
   const geo = new BufferGeometry();
   const pos = new Float32Array(A * 3);
   const rnd = new Float32Array(A * 3);
@@ -200,10 +227,21 @@ export async function startHeroDots(hero) {
   const gauge = document.querySelector('.gauge');
   // Phones in either orientation get the phone dot count, so turning the phone never needs a new canvas.
   // (The pin and the morph follow the CSS pin query by themselves: unpinned, `travel` is 0 and the shape stays the sub.)
-  const kind = matchMedia('(max-width: 47.99em), (max-height: 31.99em) and (pointer: coarse)').matches ? 'phone' : 'wide';
+  const kind = matchMedia('(max-width: 47.99em), (max-height: 31.99em) and (pointer: coarse)').matches
+    ? 'phone'
+    : 'wide';
   const header = document.querySelector('.site-header');
   const N = COUNT[kind];
-  const stats = { state: 'loading', frames: 0, count: N, snow: SNOW[kind], arcs: ARC_DOTS[kind], jsMs: 0, morph: 0, dpr: 1 };
+  const stats = {
+    state: 'loading',
+    frames: 0,
+    count: N,
+    snow: SNOW[kind],
+    arcs: ARC_DOTS[kind],
+    jsMs: 0,
+    morph: 0,
+    dpr: 1,
+  };
   window.__hero = stats;
 
   // ---------- renderer first: without WebGL nothing else is worth doing ----------
@@ -211,10 +249,15 @@ export async function startHeroDots(hero) {
   // whenever it comes on screen; while the seahorse has it, the hero draws nothing (it is off screen then anyway).
   const owner = { release: () => owner.onRelease?.(), lost: () => owner.onLost?.() }; // set once the run code exists
   const gl = joinGl(owner, { freeze });
-  if (!gl) { stats.state = 'no-webgl'; return; } // the still picture stays
+  if (!gl) {
+    stats.state = 'no-webgl';
+    return;
+  } // the still picture stays
   const { canvas, context, renderer } = gl;
   let broken = false;
-  renderer.debug.onShaderError = () => { broken = true; };
+  renderer.debug.onShaderError = () => {
+    broken = true;
+  };
   await breathe();
   const geo = await buildDots(N, kind);
   const snowGeo = new BufferGeometry();
@@ -237,17 +280,33 @@ export async function startHeroDots(hero) {
     uDotA: { value: 1 },
   };
   const dots = {
-    uSub: { value: new Vector3() }, uSea: { value: new Vector3() }, uLogo: { value: new Vector3() }, uDot: { value: new Vector3() },
-    uRotSub: { value: new Matrix3() }, uRotSea: { value: new Matrix3() }, uMorph: { value: new Vector2() }, uGrow: { value: 1 },
+    uSub: { value: new Vector3() },
+    uSea: { value: new Vector3() },
+    uLogo: { value: new Vector3() },
+    uDot: { value: new Vector3() },
+    uRotSub: { value: new Matrix3() },
+    uRotSea: { value: new Matrix3() },
+    uMorph: { value: new Vector2() },
+    uGrow: { value: 1 },
   };
   const materials = [];
   const scene = new Scene();
   const camera = new Camera(); // the shaders work in screen pixels: no projection needed
   const add = (geometry, vertexShader, renderOrder, own = {}) => {
-    const points = new Points(geometry, new ShaderMaterial({
-      vertexShader, fragmentShader: FRAG, uniforms: { ...shared, ...own }, depthTest: false, depthWrite: false, transparent: true,
-      blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor,
-    }));
+    const points = new Points(
+      geometry,
+      new ShaderMaterial({
+        vertexShader,
+        fragmentShader: FRAG,
+        uniforms: { ...shared, ...own },
+        depthTest: false,
+        depthWrite: false,
+        transparent: true,
+        blending: CustomBlending,
+        blendSrc: OneFactor,
+        blendDst: OneMinusSrcAlphaFactor,
+      }),
+    );
     materials.push(points.material);
     points.frustumCulled = false;
     points.renderOrder = renderOrder;
@@ -273,7 +332,10 @@ export async function startHeroDots(hero) {
     const box = pin.getBoundingClientRect();
     const st = stage.getBoundingClientRect(); // the picture is "object-fit: contain": the same fit is repeated here
     const dpr = Math.min(window.devicePixelRatio || 1, bare ? 3 : 2);
-    if (ownsGl(owner)) { renderer.setPixelRatio(dpr); renderer.setSize(box.width, box.height, false); }
+    if (ownsGl(owner)) {
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(box.width, box.height, false);
+    }
     stats.dpr = dpr;
     shared.uDpr.value = dpr;
     shared.uView.value.set(box.width, box.height);
@@ -294,7 +356,15 @@ export async function startHeroDots(hero) {
     // M3-D2: the header stays on screen while the hero is pinned, so the shapes start below its logo and buttons.
     // Text below the stage (phones, tablets): the shapes end above the title.
     const stacked = left < 1;
-    const hb = header ? Math.max(...[...header.querySelectorAll('.logo, .menu-toggle, .site-nav')].filter((e) => getComputedStyle(e).position === 'static').map((e) => e.getBoundingClientRect()).filter((r) => r.height).map((r) => r.bottom - header.getBoundingClientRect().top)) + 10 : 20;
+    const hb = header
+      ? Math.max(
+          ...[...header.querySelectorAll('.logo, .menu-toggle, .site-nav')]
+            .filter((e) => getComputedStyle(e).position === 'static')
+            .map((e) => e.getBoundingClientRect())
+            .filter((r) => r.height)
+            .map((r) => r.bottom - header.getBoundingClientRect().top),
+        ) + 10
+      : 20;
     const y0 = Math.max(stacked ? 20 : top, hb);
     shared.uTop.value = header ? hb - 10 : 0;
     const titleTop = content.firstElementChild.getBoundingClientRect().top - box.top;
@@ -305,14 +375,19 @@ export async function startHeroDots(hero) {
     dots.uSea.value.set(cx, cy, seaH);
     dots.uLogo.value.set(cx, cy, logoW);
     const per = Math.sqrt(24000 / N); // fewer dots: each a little larger, same coverage
-    dots.uDot.value.set(S * 0.0065 * per, seaH * 0.0030 * per, logoW * 0.00212 * per);
+    dots.uDot.value.set(S * 0.0065 * per, seaH * 0.003 * per, logoW * 0.00212 * per);
     shared.uDotA.value = S * 0.0078 * Math.sqrt(per);
     shared.uEdge.value = gaugeX ? gaugeX - 10 : box.width + S * 0.1;
     const range = document.createRange(); // the title's box is wider than its words
-    const rects = [...content.children].map((e) => { range.selectNodeContents(e); return range.getBoundingClientRect(); });
+    const rects = [...content.children].map((e) => {
+      range.selectNodeContents(e);
+      return range.getBoundingClientRect();
+    });
     shared.uText.value.set(
-      Math.min(...rects.map((r) => r.left)) - box.left - 8, Math.min(...rects.map((r) => r.top)) - box.top - 2,
-      Math.max(...rects.map((r) => r.right)) - box.left + 4, Math.max(...rects.map((r) => r.bottom)) - box.top + 8,
+      Math.min(...rects.map((r) => r.left)) - box.left - 8,
+      Math.min(...rects.map((r) => r.top)) - box.top - 2,
+      Math.max(...rects.map((r) => r.right)) - box.left + 4,
+      Math.max(...rects.map((r) => r.bottom)) - box.top + 8,
     );
     travel = hero.offsetHeight - pin.offsetHeight;
     readScroll();
@@ -327,7 +402,11 @@ export async function startHeroDots(hero) {
   const draw = () => {
     shared.uTime.value = time;
     // drifting in the current: slow turn, tilt, bob
-    euler.set(POSE.pitch + 0.035 * Math.sin(time * 0.43), POSE.yaw + 0.15 * Math.sin(time * 0.31), POSE.roll + 0.03 * Math.sin(time * 0.52));
+    euler.set(
+      POSE.pitch + 0.035 * Math.sin(time * 0.43),
+      POSE.yaw + 0.15 * Math.sin(time * 0.31),
+      POSE.roll + 0.03 * Math.sin(time * 0.52),
+    );
     dots.uRotSub.value.setFromMatrix4(m4.makeRotationFromEuler(euler));
     const x = home.x + S * 0.03 * Math.sin(time * 0.37);
     const y = home.y + S * 0.022 * Math.sin(time * 0.7);
@@ -342,7 +421,12 @@ export async function startHeroDots(hero) {
     const f = clamp(t / PING.travel, 0, 1);
     const strength = smooth(t, 0, 0.25) * (1 - smooth(f, 0.62, 1)) * (1 - smooth(morph, 0, 0.22));
     shared.uDir.value = Math.atan2(-bow.y, bow.x) * 0.8;
-    shared.uPing.value.set(x + (bow.x * k - 0.05) * S, y - bow.y * k * S, S * (0.1 + 0.74 * (1 - (1 - f) ** 1.7)), strength);
+    shared.uPing.value.set(
+      x + (bow.x * k - 0.05) * S,
+      y - bow.y * k * S,
+      S * (0.1 + 0.74 * (1 - (1 - f) ** 1.7)),
+      strength,
+    );
     arcs.visible = strength > 0.001;
     renderer.render(scene, camera);
     stats.frames += 1;
@@ -393,9 +477,20 @@ export async function startHeroDots(hero) {
     button.hidden = bare;
     still.classList.add('is-replaced');
     stats.state = 'frozen';
-    stats.freezeAt = (s, t = time) => { morph = s; time = t; take('hero__canvas is-on is-instant'); layout(); draw(); };
+    stats.freezeAt = (s, t = time) => {
+      morph = s;
+      time = t;
+      take('hero__canvas is-on is-instant');
+      layout();
+      draw();
+    };
     hero.dataset.hero = 'frozen';
-    new IntersectionObserver(([e]) => { if (e.isIntersecting && !ownsGl(owner)) { take('hero__canvas is-on is-instant'); draw(); } }).observe(pin);
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !ownsGl(owner)) {
+        take('hero__canvas is-on is-instant');
+        draw();
+      }
+    }).observe(pin);
     return;
   }
 
@@ -413,7 +508,8 @@ export async function startHeroDots(hero) {
   let observer;
   let resize;
 
-  const stop = (state) => { // back to the still picture; the hero's height does not change
+  const stop = (state) => {
+    // back to the still picture; the hero's height does not change
     if (!alive) return;
     alive = false;
     stats.state = state;
@@ -425,7 +521,9 @@ export async function startHeroDots(hero) {
     if (ownsGl(owner)) canvas.classList.remove('is-on');
     button.hidden = true;
     leaveGl(owner); // the last owner to leave releases the context and removes the canvas
-    setTimeout(() => { [geo, snowGeo, arcGeo, ...materials].forEach((x) => x.dispose()); }, 400);
+    setTimeout(() => {
+      [geo, snowGeo, arcGeo, ...materials].forEach((x) => x.dispose());
+    }, 400);
   };
 
   const watch = (ms) => {
@@ -440,7 +538,10 @@ export async function startHeroDots(hero) {
     slowWindows = fps < 25 ? slowWindows + 1 : 0;
     if (slowWindows < 2) return;
     slowWindows = 0;
-    if (halved) { stop('too-slow'); return; }
+    if (halved) {
+      stop('too-slow');
+      return;
+    }
     halved = true;
     geo.setDrawRange(0, Math.round(N / 2)); // the dots are shuffled: any half is an even half
     snowGeo.setDrawRange(0, Math.round(SNOW[kind] / 2));
@@ -473,9 +574,20 @@ export async function startHeroDots(hero) {
     stats.jsMs += performance.now() - t0;
     if (!paused) ask();
   };
-  const ask = () => { if (!raf && alive && seen && !document.hidden && ownsGl(owner)) raf = requestAnimationFrame(frame); };
-  const sleep = () => { cancelAnimationFrame(raf); raf = 0; };
-  const wake = () => { readScroll(); last = 0; windowMs = 0; windowFrames = 0; ask(); };
+  const ask = () => {
+    if (!raf && alive && seen && !document.hidden && ownsGl(owner)) raf = requestAnimationFrame(frame);
+  };
+  const sleep = () => {
+    cancelAnimationFrame(raf);
+    raf = 0;
+  };
+  const wake = () => {
+    readScroll();
+    last = 0;
+    windowMs = 0;
+    windowFrames = 0;
+    ask();
+  };
 
   owner.onRelease = sleep;
   owner.onLost = () => stop('context-lost');
@@ -483,20 +595,30 @@ export async function startHeroDots(hero) {
   // canvas), the hero waits: the observer below takes the canvas when the hero comes back on screen.
   const r0 = pin.getBoundingClientRect();
   const first = !gl.current || (r0.bottom > 0 && r0.top < innerHeight);
-  if (first) take('hero__canvas'); else layout();
+  if (first) take('hero__canvas');
+  else layout();
   canvas.remove(); // it goes into the hero only after the first frame is drawn
   morph = morphAt(progress); // reloaded half way down: start in that shape, no replay
   // shaders compile in the background where the browser can (Firefox can't)
   if (context.getExtension('KHR_parallel_shader_compile')) await renderer.compileAsync(scene, camera);
   if (first) draw();
-  if (broken || context.isContextLost()) { leaveGl(owner); stats.state = 'no-webgl'; return; }
+  if (broken || context.isContextLost()) {
+    leaveGl(owner);
+    stats.state = 'no-webgl';
+    return;
+  }
   if (first) {
     pin.append(canvas);
     // Swap: the canvas (same pose as the still, clock standing) fades in over it; only then the still goes.
     requestAnimationFrame(() => {
       canvas.classList.add('is-on');
       if (morph > 0.001) still.classList.add('is-replaced');
-      setTimeout(() => { if (alive) { still.classList.add('is-replaced'); clock = 1; } }, 320);
+      setTimeout(() => {
+        if (alive) {
+          still.classList.add('is-replaced');
+          clock = 1;
+        }
+      }, 320);
     });
   }
   initMotionButton(button);
@@ -506,8 +628,12 @@ export async function startHeroDots(hero) {
 
   observer = new IntersectionObserver(([e]) => {
     seen = e.isIntersecting;
-    if (!seen) { sleep(); return; }
-    if (alive && !ownsGl(owner)) { // back from the donate block: drawn before it shows
+    if (!seen) {
+      sleep();
+      return;
+    }
+    if (alive && !ownsGl(owner)) {
+      // back from the donate block: drawn before it shows
       take('hero__canvas is-on');
       draw();
       still.classList.add('is-replaced');
@@ -516,13 +642,37 @@ export async function startHeroDots(hero) {
     wake();
   });
   observer.observe(pin);
-  resize = new ResizeObserver(() => { if (alive) { layout(); ask(); } });
+  resize = new ResizeObserver(() => {
+    if (alive) {
+      layout();
+      ask();
+    }
+  });
   resize.observe(pin);
-  document.fonts.ready.then(() => { if (alive) { layout(); ask(); } });
+  document.fonts.ready.then(() => {
+    if (alive) {
+      layout();
+      ask();
+    }
+  });
   document.addEventListener('visibilitychange', () => (document.hidden ? sleep() : wake()));
-  document.addEventListener('dc:motion', () => { pointer.on = false; wake(); });
-  addEventListener('scroll', () => { if (alive && seen) { readScroll(); ask(); } }, { passive: true });
-  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => { if (e.matches) stop('reduced-motion'); });
+  document.addEventListener('dc:motion', () => {
+    pointer.on = false;
+    wake();
+  });
+  addEventListener(
+    'scroll',
+    () => {
+      if (alive && seen) {
+        readScroll();
+        ask();
+      }
+    },
+    { passive: true },
+  );
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => {
+    if (e.matches) stop('reduced-motion');
+  });
 
   // Mouse and pen: pointer events. Finger: passive touch events, because the browser cancels pointer events when a
   // drag becomes a scroll, while touchmove keeps coming; nothing is prevented, so the page scrolls as usual.
@@ -530,13 +680,32 @@ export async function startHeroDots(hero) {
     if (isPaused()) return;
     pointer.x = x;
     pointer.y = y;
-    if (!pointer.on && Math.abs(pointer.s) < 0.05) pointer.trail.forEach((p) => { p[0] = x; p[1] = y - pinTop; });
+    if (!pointer.on && Math.abs(pointer.s) < 0.05)
+      pointer.trail.forEach((p) => {
+        p[0] = x;
+        p[1] = y - pinTop;
+      });
     pointer.on = true;
   };
-  pin.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') at(e.clientX, e.clientY); }, { passive: true });
-  pin.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') pointer.on = false; }, { passive: true });
+  pin.addEventListener(
+    'pointermove',
+    (e) => {
+      if (e.pointerType !== 'touch') at(e.clientX, e.clientY);
+    },
+    { passive: true },
+  );
+  pin.addEventListener(
+    'pointerleave',
+    (e) => {
+      if (e.pointerType !== 'touch') pointer.on = false;
+    },
+    { passive: true },
+  );
   const touch = (e) => at(e.touches[0].clientX, e.touches[0].clientY);
-  const lift = () => { pointer.on = false; pointer.until = performance.now() + 260; }; // a short tap is still visible
+  const lift = () => {
+    pointer.on = false;
+    pointer.until = performance.now() + 260;
+  }; // a short tap is still visible
   pin.addEventListener('touchstart', touch, { passive: true });
   pin.addEventListener('touchmove', touch, { passive: true });
   pin.addEventListener('touchend', lift, { passive: true });

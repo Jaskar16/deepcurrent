@@ -4,17 +4,37 @@
 // handler and sound.js is loaded after that. "want" = what the visitor chose (remembered for the session);
 // "on" = the sound is really running, and only that is what the button shows.
 const KEY = 'dc-sound';
-const OUT = 0.25, QUICK = 0.03; // fade-out time constants in seconds (a fade is done after about five of them)
+const OUT = 0.25,
+  QUICK = 0.03; // fade-out time constants in seconds (a fade is done after about five of them)
 
 export function initSound() {
   const button = document.querySelector('.sound-toggle');
   if (!button) return;
-  if (!window.AudioContext) { button.remove(); return; }
+  if (!window.AudioContext) {
+    button.remove();
+    return;
+  }
   const label = button.querySelector('[data-sound-label]');
-  let want = false, on = false, ctx = null, sea = null, timer = 0;
+  let want = false,
+    on = false,
+    ctx = null,
+    sea = null,
+    timer = 0;
 
-  const remember = () => { try { sessionStorage.setItem(KEY, want ? '1' : '0'); } catch { /* storage blocked: not remembered */ } };
-  const recall = () => { try { want = sessionStorage.getItem(KEY) === '1'; } catch { /* storage blocked: this page's own choice stays */ } };
+  const remember = () => {
+    try {
+      sessionStorage.setItem(KEY, want ? '1' : '0');
+    } catch {
+      /* storage blocked: not remembered */
+    }
+  };
+  const recall = () => {
+    try {
+      want = sessionStorage.getItem(KEY) === '1';
+    } catch {
+      /* storage blocked: this page's own choice stays */
+    }
+  };
 
   // the button and the volume follow the real state (also when a phone call or the browser stops the sound)
   const update = () => {
@@ -33,10 +53,23 @@ export function initSound() {
     if (!want || document.hidden) return;
     clearTimeout(timer);
     if (!ctx) {
-      const mine = ctx = new AudioContext();
-      mine.onstatechange = () => { if (mine === ctx) update(); };
-      import('./sound.js').then((m) => { if (mine === ctx) { sea = m.createSea(mine); update(); } })
-        .catch(() => { if (mine === ctx) { want = false; close(); } }); // not loaded: the button stays "off", a click tries again
+      const mine = (ctx = new AudioContext());
+      mine.onstatechange = () => {
+        if (mine === ctx) update();
+      };
+      import('./sound.js')
+        .then((m) => {
+          if (mine === ctx) {
+            sea = m.createSea(mine);
+            update();
+          }
+        })
+        .catch(() => {
+          if (mine === ctx) {
+            want = false;
+            close();
+          }
+        }); // not loaded: the button stays "off", a click tries again
     }
     ctx.resume().catch(() => {}); // blocked by the browser: the next click, tap or key tries again (below)
     update();
@@ -51,29 +84,64 @@ export function initSound() {
   button.addEventListener('click', () => {
     want = !on;
     remember();
-    if (want) start(); else { quiet(OUT); update(); }
+    if (want) start();
+    else {
+      quiet(OUT);
+      update();
+    }
   });
   // back in the tab: ask again what was chosen. A page from the back/forward cache comes through here before its pageshow,
   // and the sound may have been switched off on the page after it.
-  document.addEventListener('visibilitychange', () => { if (document.hidden) quiet(QUICK); else { recall(); start(); } });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) quiet(QUICK);
+    else {
+      recall();
+      start();
+    }
+  });
 
   // Sound chosen on an earlier page, but this page may not play before the visitor does something on it.
-  const gesture = (e) => { if (want && !on && !button.contains(e.target)) start(); };
-  ['click', 'keydown', 'touchend'].forEach((n) => document.addEventListener(n, gesture, { capture: true, passive: true }));
+  const gesture = (e) => {
+    if (want && !on && !button.contains(e.target)) start();
+  };
+  ['click', 'keydown', 'touchend'].forEach((n) =>
+    document.addEventListener(n, gesture, { capture: true, passive: true }),
+  );
 
   // Leaving: a link to another page fades the sound out while the next page loads; pagehide ends it for good, so a page kept
   // in the back/forward cache holds no sound. If the visitor is still here after 1.5 s, it comes back.
   document.addEventListener('click', (e) => {
     const a = e.target.closest?.('a[href]');
-    if (!on || !a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || !/^http/.test(a.protocol) || a.pathname === location.pathname) return;
+    if (
+      !on ||
+      !a ||
+      e.defaultPrevented ||
+      e.button ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.shiftKey ||
+      !/^http/.test(a.protocol) ||
+      a.pathname === location.pathname
+    )
+      return;
     sea.fade(0, QUICK);
-    setTimeout(() => { if (sea) update(); }, 1500);
+    setTimeout(() => {
+      if (sea) update();
+    }, 1500);
   });
   addEventListener('pagehide', close);
-  addEventListener('pageshow', (e) => { if (e.persisted) { recall(); start(); } });
+  addEventListener('pageshow', (e) => {
+    if (e.persisted) {
+      recall();
+      start();
+    }
+  });
 
   recall();
   update();
   button.classList.add('is-ready');
-  if (want) { if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true }); }
+  if (want) {
+    if (document.readyState === 'complete') start();
+    else addEventListener('load', start, { once: true });
+  }
 }

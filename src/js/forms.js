@@ -16,8 +16,12 @@ const PHONE = /^\+[0-9][0-9 ]{6,17}$/;
 const digits = (s) => s.replace(/\D/g, '').length;
 
 const MSG = {
-  email: { empty: 'Kirjuta oma e-posti aadress.', bad: 'Kontrolli e-posti aadressi. Õige kuju on näiteks nimi@domeen.ee.' },
-  summary: (n) => (n === 1 ? 'Vormis on 1 viga. Paranda see ja proovi uuesti.' : `Vormis on ${n} viga. Paranda need ja proovi uuesti.`),
+  email: {
+    empty: 'Kirjuta oma e-posti aadress.',
+    bad: 'Kontrolli e-posti aadressi. Õige kuju on näiteks nimi@domeen.ee.',
+  },
+  summary: (n) =>
+    n === 1 ? 'Vormis on 1 viga. Paranda see ja proovi uuesti.' : `Vormis on ${n} viga. Paranda need ja proovi uuesti.`,
 };
 
 const val = (form, name) => {
@@ -42,7 +46,11 @@ function amountOf(form) {
   if (!/^\d+(\.\d{1,2})?$/.test(raw)) return { error: 'Kirjuta summa numbritega, näiteks 40.', field: 'muu_summa' };
   const n = Number(raw);
   if (n < 5) return { error: 'Väikseim annetus on 5 €.', field: 'muu_summa' };
-  if (n > 10000) return { error: 'Suurim annetus selles vormis on 10 000 €. Suurema toetuse jaoks kirjuta meile.', field: 'muu_summa' };
+  if (n > 10000)
+    return {
+      error: 'Suurim annetus selles vormis on 10 000 €. Suurema toetuse jaoks kirjuta meile.',
+      field: 'muu_summa',
+    };
   return { value: n };
 }
 const euro = (n) => (Number.isInteger(n) ? num(n) : n.toFixed(2).replace('.', ','));
@@ -51,7 +59,13 @@ function selectedExpedition(form) {
   const sel = form.elements.ekspeditsioon;
   const opt = sel && sel.selectedOptions[0];
   if (!opt || !opt.value) return null;
-  return { slug: opt.value, name: opt.dataset.name, date: opt.dataset.date, price: Number(opt.dataset.price), seats: Number(opt.dataset.seats) };
+  return {
+    slug: opt.value,
+    name: opt.dataset.name,
+    date: opt.dataset.date,
+    price: Number(opt.dataset.price),
+    seats: Number(opt.dataset.seats),
+  };
 }
 
 // Each validator returns [fieldName, message] pairs in the order of the fields on the page.
@@ -75,11 +89,16 @@ const RULES = {
     const errors = [];
     const exp = selectedExpedition(form);
     if (!exp) errors.push(['ekspeditsioon', 'Vali ekspeditsioon.']);
-    else if (exp.seats === 0) errors.push(['ekspeditsioon', 'Sellele ekspeditsioonile enam vabu kohti pole. Vali mõni teine või kirjuta meile ootenimekirja jaoks.']);
+    else if (exp.seats === 0)
+      errors.push([
+        'ekspeditsioon',
+        'Sellele ekspeditsioonile enam vabu kohti pole. Vali mõni teine või kirjuta meile ootenimekirja jaoks.',
+      ]);
     const raw = val(form, 'osalejad');
     const n = Number(raw);
     if (!/^\d+$/.test(raw) || n < 1 || n > 4) errors.push(['osalejad', 'Osalejate arv peab olema 1 kuni 4.']);
-    else if (exp && exp.seats > 0 && n > exp.seats) errors.push(['osalejad', `Sellel ekspeditsioonil on vabu kohti ainult ${exp.seats}.`]);
+    else if (exp && exp.seats > 0 && n > exp.seats)
+      errors.push(['osalejad', `Sellel ekspeditsioonil on vabu kohti ainult ${exp.seats}.`]);
     if (!val(form, 'nimi')) errors.push(['nimi', 'Kirjuta oma ees- ja perekonnanimi.']);
     const e = emailError(val(form, 'email'));
     if (e) errors.push(['email', e]);
@@ -105,7 +124,8 @@ const RULES = {
 };
 
 const SUCCESS = {
-  contact: (form) => `Aitäh, ${val(form, 'nimi')}. Sõnum on kätte saadud ja vastame aadressile ${val(form, 'email')} kahe tööpäeva jooksul.`,
+  contact: (form) =>
+    `Aitäh, ${val(form, 'nimi')}. Sõnum on kätte saadud ja vastame aadressile ${val(form, 'email')} kahe tööpäeva jooksul.`,
   register(form) {
     const exp = selectedExpedition(form);
     const n = Number(val(form, 'osalejad'));
@@ -159,19 +179,21 @@ function showSummary(form, errors) {
   const box = form.querySelector('[data-form-summary]');
   const list = box.querySelector('[data-summary-list]');
   box.querySelector('[data-summary-title]').textContent = MSG.summary(errors.length);
-  list.replaceChildren(...errors.map(([name, message]) => {
-    const li = document.createElement('li');
-    const a = document.createElement('a');
-    const target = controlsOf(form, name)[0];
-    a.href = `#${target.id || target.closest('[id]').id}`;
-    a.textContent = message;
-    a.addEventListener('click', (e) => {
-      e.preventDefault();
-      target.focus();
-    });
-    li.append(a);
-    return li;
-  }));
+  list.replaceChildren(
+    ...errors.map(([name, message]) => {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      const target = controlsOf(form, name)[0];
+      a.href = `#${target.id || target.closest('[id]').id}`;
+      a.textContent = message;
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        target.focus();
+      });
+      li.append(a);
+      return li;
+    }),
+  );
   box.hidden = false;
   box.focus();
 }
@@ -191,8 +213,12 @@ export function initForms() {
       const errors = rules(form);
       const now = new Set(errors.map(([n]) => n));
       // clear fixed fields; update messages of fields that were already flagged
-      shown.forEach((n) => { if (!now.has(n)) setError(form, n, ''); });
-      errors.forEach(([n, m]) => { if (shown.has(n)) setError(form, n, m); });
+      shown.forEach((n) => {
+        if (!now.has(n)) setError(form, n, '');
+      });
+      errors.forEach(([n, m]) => {
+        if (shown.has(n)) setError(form, n, m);
+      });
       shown = new Set([...shown].filter((n) => now.has(n)));
     };
     form.addEventListener('input', refresh);
@@ -259,7 +285,9 @@ function initContactExtras() {
     const on = form.querySelector('[name="teema"]:checked')?.value === wrap.dataset.showForTopic;
     wrap.hidden = !on;
   };
-  form.addEventListener('change', (e) => { if (e.target.name === 'teema') sync(); });
+  form.addEventListener('change', (e) => {
+    if (e.target.name === 'teema') sync();
+  });
   sync();
 }
 
@@ -295,10 +323,16 @@ function initRegisterExtras() {
   const slug = new URLSearchParams(location.search).get('ekspeditsioon');
   const opt = slug && [...sel.options].find((o) => o.value === slug);
   if (opt && !opt.disabled) sel.value = slug;
-  update((el, text) => { el.textContent = text; });
+  update((el, text) => {
+    el.textContent = text;
+  });
   if (opt && opt.disabled) {
     // a full expedition from a link: not selectable, say why next to the field
-    setError(form, 'ekspeditsioon', 'Sellele ekspeditsioonile enam vabu kohti pole. Vali mõni teine või kirjuta meile ootenimekirja jaoks.');
+    setError(
+      form,
+      'ekspeditsioon',
+      'Sellele ekspeditsioonile enam vabu kohti pole. Vali mõni teine või kirjuta meile ootenimekirja jaoks.',
+    );
   }
   sel.addEventListener('change', () => {
     if (sel.value) setError(form, 'ekspeditsioon', '');
