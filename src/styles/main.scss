@@ -1626,6 +1626,10 @@ main:focus {
   display: flex;
 }
 
+.no-js .slider-controls {
+  display: none;
+}
+
 .slider-btn {
   display: grid;
   place-items: center;
