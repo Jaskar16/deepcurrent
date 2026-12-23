@@ -201,6 +201,7 @@ main:focus { outline: none; }
   min-height: 2.75rem;
   padding-inline: 1.25rem;
   border-color: var(--dc-navy-900);
+  background: transparent; // on a <button> the browser would fill it grey
   color: var(--dc-navy-900);
   &:hover { background: var(--dc-navy-900); color: var(--dc-mist-100); }
 }
