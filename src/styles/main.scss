@@ -671,7 +671,9 @@ main:focus { outline: none; }
   align-items: start;
   gap: var(--space-m);
   --bubble-top: 0.25rem;
-  .mascot__img { transform-origin: 50% 36%; } // M3-G6: src/js/sway.js turns the picture around the chest; the bubble stays still
+  // M3-G6: src/js/sway.js turns the picture around the chest; the bubble stays still. Above the bubble in the stacking order:
+  // otherwise the moving picture pushes the bubble onto a layer of its own and its words are drawn with coarser edges.
+  .mascot__img { position: relative; z-index: 1; transform-origin: 50% 36%; }
   .mascot__img img { width: 6.5rem; }
 }
 .mascot .bubble {
