@@ -80,6 +80,7 @@ const apartAt = (t) => {
 };
 
 export async function startSeahorse(host) {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const params = new URLSearchParams(location.search);
   const freeze = params.has('freeze');
   const bare = params.has('bare');
@@ -105,8 +106,16 @@ export async function startSeahorse(host) {
   let broken = false;
 
   // ---------- the dots ----------
+  // Reduced motion switched on while this file, the dots or the shaders load: the still picture stays
+  const isReduced = () => {
+    if (!reduce.matches) return false;
+    leaveGl(owner);
+    stats.state = 'reduced-motion';
+    return true;
+  };
   const o = await seahorse(N);
   await breathe();
+  if (isReduced()) return;
   const geo = new BufferGeometry();
   geo.setAttribute('position', new BufferAttribute(o.p, 3));
   geo.setAttribute('normal', new BufferAttribute(o.n, 3));
@@ -262,11 +271,14 @@ export async function startSeahorse(host) {
   let windowMs = 0;
   let windowFrames = 0;
   let slowWindows = 0;
+  const listeners = new AbortController(); // takes the page's listeners (document, window) off when the effect stops
+  const { signal } = listeners;
   let observer;
   let resize;
   const stop = (state) => {
     if (!alive) return;
     alive = false;
+    listeners.abort();
     stats.state = state;
     cancelAnimationFrame(raf);
     observer?.disconnect();
@@ -328,13 +340,14 @@ export async function startSeahorse(host) {
     broken = true;
   };
   if (context.getExtension('KHR_parallel_shader_compile')) await renderer.compileAsync(scene, camera);
+  if (isReduced()) return;
   if (broken || context.isContextLost()) {
     leaveGl(owner);
     stats.state = 'no-webgl';
     return;
   }
   if (button) {
-    initMotionButton(button);
+    initMotionButton(button, signal);
     button.hidden = false;
   }
   layout();
@@ -380,17 +393,25 @@ export async function startSeahorse(host) {
     }
   });
   resize.observe(stage);
-  document.addEventListener('visibilitychange', () => (document.hidden ? sleep() : wake()));
-  document.addEventListener('dc:motion', () => {
-    pointer.on = false;
-    if (alive) {
-      layout();
-      wake();
-    }
-  });
-  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => {
-    if (e.matches) stop('reduced-motion');
-  });
+  document.addEventListener('visibilitychange', () => (document.hidden ? sleep() : wake()), { signal });
+  document.addEventListener(
+    'dc:motion',
+    () => {
+      pointer.on = false;
+      if (alive) {
+        layout();
+        wake();
+      }
+    },
+    { signal },
+  );
+  reduce.addEventListener(
+    'change',
+    (e) => {
+      if (e.matches) stop('reduced-motion');
+    },
+    { signal },
+  );
 
   const at = (x, y) => {
     if (isPaused()) return;

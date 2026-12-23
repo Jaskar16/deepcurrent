@@ -223,10 +223,11 @@ const HERO_DELAY = 500; // measured, Lighthouse mobile median of 3: 0 ms = 74, 5
 function initHero() {
   const hero = document.querySelector('.hero');
   if (!hero || !document.documentElement.classList.contains('hero-scroll')) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)'); // may be switched on while the page loads
   let started = false;
   const early = ['scroll', 'pointermove', 'pointerdown', 'touchstart', 'keydown'];
   const go = () => {
-    if (started) return;
+    if (started || reduce.matches) return;
     started = true;
     early.forEach((n) => removeEventListener(n, go));
     import('./hero-dots.js')
@@ -253,13 +254,14 @@ function initHero() {
 // shares the three.js chunk the hero already loaded.
 function initDots() {
   const hosts = [...document.querySelectorAll('[data-dots]')];
-  if (!hosts.length || matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  if (!hosts.length || reduce.matches || navigator.connection?.saveData) return;
   const freeze = new URLSearchParams(location.search).has('freeze');
   const watch = () => {
     const io = new IntersectionObserver(
       (entries) =>
         entries.forEach((e) => {
-          if (!e.isIntersecting) return;
+          if (!e.isIntersecting || reduce.matches) return;
           io.unobserve(e.target);
           import('./dot-seahorse.js')
             .then((m) => m.startSeahorse(e.target))

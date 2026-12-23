@@ -24,12 +24,13 @@ function setPaused(paused) {
   document.dispatchEvent(new CustomEvent('dc:motion', { detail: { paused } }));
 }
 
-export function initMotionButton(button) {
+// signal (AbortSignal, optional) takes the listeners off again when the effect behind the button stops
+export function initMotionButton(button, signal) {
   const label = button.querySelector('[data-motion-label]');
   const show = () => {
     label.textContent = isPaused() ? button.dataset.resume : button.dataset.pause;
   };
-  button.addEventListener('click', () => setPaused(!isPaused()));
-  document.addEventListener('dc:motion', show);
+  button.addEventListener('click', () => setPaused(!isPaused()), { signal });
+  document.addEventListener('dc:motion', show, { signal });
   show();
 }

@@ -215,6 +215,7 @@ function buildArcs(A) {
 }
 
 export async function startHeroDots(hero) {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const params = new URLSearchParams(location.search);
   const freeze = params.has('freeze');
   const bare = params.has('bare');
@@ -258,8 +259,16 @@ export async function startHeroDots(hero) {
   renderer.debug.onShaderError = () => {
     broken = true;
   };
+  // Reduced motion switched on while this file or the shaders load: the still picture stays
+  const isReduced = () => {
+    if (!reduce.matches) return false;
+    leaveGl(owner);
+    stats.state = 'reduced-motion';
+    return true;
+  };
   await breathe();
   const geo = await buildDots(N, kind);
+  if (isReduced()) return;
   const snowGeo = new BufferGeometry();
   snowGeo.setAttribute('position', randomAttribute(SNOW[kind], 3, 31));
   snowGeo.setAttribute('aRnd', randomAttribute(SNOW[kind], 4, 32));
@@ -505,6 +514,8 @@ export async function startHeroDots(hero) {
   let windowFrames = 0;
   let slowWindows = 0;
   let halved = false;
+  const listeners = new AbortController(); // takes the page's listeners (document, window) off when the effect stops
+  const { signal } = listeners;
   let observer;
   let resize;
 
@@ -512,6 +523,7 @@ export async function startHeroDots(hero) {
     // back to the still picture; the hero's height does not change
     if (!alive) return;
     alive = false;
+    listeners.abort();
     stats.state = state;
     hero.dataset.hero = state;
     cancelAnimationFrame(raf);
@@ -594,13 +606,16 @@ export async function startHeroDots(hero) {
   // Normally the hero is on screen here. If the reader is already down at the donate block (and its seahorse has the
   // canvas), the hero waits: the observer below takes the canvas when the hero comes back on screen.
   const r0 = pin.getBoundingClientRect();
-  const first = !gl.current || (r0.bottom > 0 && r0.top < innerHeight);
-  if (first) take('hero__canvas');
-  else layout();
-  canvas.remove(); // it goes into the hero only after the first frame is drawn
+  let first = !gl.current || (r0.bottom > 0 && r0.top < innerHeight);
+  if (first) {
+    take('hero__canvas');
+    canvas.remove(); // it goes into the hero only after the first frame is drawn
+  } else layout();
   morph = morphAt(progress); // reloaded half way down: start in that shape, no replay
   // shaders compile in the background where the browser can (Firefox can't)
   if (context.getExtension('KHR_parallel_shader_compile')) await renderer.compileAsync(scene, camera);
+  if (isReduced()) return;
+  first &&= ownsGl(owner); // the seahorse may have taken the canvas in the meantime
   if (first) draw();
   if (broken || context.isContextLost()) {
     leaveGl(owner);
@@ -611,6 +626,7 @@ export async function startHeroDots(hero) {
     pin.append(canvas);
     // Swap: the canvas (same pose as the still, clock standing) fades in over it; only then the still goes.
     requestAnimationFrame(() => {
+      if (!ownsGl(owner)) return;
       canvas.classList.add('is-on');
       if (morph > 0.001) still.classList.add('is-replaced');
       setTimeout(() => {
@@ -621,7 +637,7 @@ export async function startHeroDots(hero) {
       }, 320);
     });
   }
-  initMotionButton(button);
+  initMotionButton(button, signal);
   button.hidden = false;
   stats.state = 'running';
   hero.dataset.hero = 'running';
@@ -655,11 +671,15 @@ export async function startHeroDots(hero) {
       ask();
     }
   });
-  document.addEventListener('visibilitychange', () => (document.hidden ? sleep() : wake()));
-  document.addEventListener('dc:motion', () => {
-    pointer.on = false;
-    wake();
-  });
+  document.addEventListener('visibilitychange', () => (document.hidden ? sleep() : wake()), { signal });
+  document.addEventListener(
+    'dc:motion',
+    () => {
+      pointer.on = false;
+      wake();
+    },
+    { signal },
+  );
   addEventListener(
     'scroll',
     () => {
@@ -668,11 +688,15 @@ export async function startHeroDots(hero) {
         ask();
       }
     },
-    { passive: true },
+    { passive: true, signal },
   );
-  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => {
-    if (e.matches) stop('reduced-motion');
-  });
+  reduce.addEventListener(
+    'change',
+    (e) => {
+      if (e.matches) stop('reduced-motion');
+    },
+    { signal },
+  );
 
   // Mouse and pen: pointer events. Finger: passive touch events, because the browser cancels pointer events when a
   // drag becomes a scroll, while touchmove keeps coming; nothing is prevented, so the page scrolls as usual.
