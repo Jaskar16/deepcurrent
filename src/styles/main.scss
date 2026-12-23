@@ -1242,9 +1242,9 @@ main:focus { outline: none; }
   .site-footer__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (min-width: 75em) {
-  // brand, expeditions, take part, contact, social. The contact column is never narrower than the e-mail address:
-  // below about 1400 px the address would run into the next column
-  .site-footer__grid { grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr)) minmax(max-content, 1fr) minmax(0, 1fr); }
+  // brand, expeditions, take part, contact, social. The contact column is never narrower than the e-mail address
+  // (below about 1400 px it would run into the next column), and the expeditions' links keep one line each
+  .site-footer__grid { grid-template-columns: minmax(0, 1.6fr) minmax(max-content, 1fr) minmax(0, 1fr) minmax(max-content, 1fr) minmax(0, 1fr); }
   .site-footer__brand { grid-column: auto; }
 }
 
