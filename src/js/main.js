@@ -7,6 +7,7 @@ import { initForms } from './forms.js';
 import { restoreMotion } from './motion.js';
 import { initSink } from './sink.js';
 import { initSway } from './sway.js';
+import { initSound } from './sound-toggle.js';
 
 // ---------- Mobile menu ----------
 function initMenu() {
@@ -260,6 +261,7 @@ function initHeader() {
 restoreMotion();
 initSink();
 initMenu();
+initSound();
 initHeader();
 initSlider();
 initGauge();

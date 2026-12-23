@@ -335,6 +335,53 @@ main:focus { outline: none; }
   &::after { transform: translateY(-6px) rotate(-45deg); }
 }
 
+// M3-G8: the sound switch (sound-toggle.js). Its place is kept from first paint, the button shows once its script runs;
+// without JS there is no button. Off = speaker with a cross, on = speaker with waves (shape, not only colour).
+.sound-toggle { display: none; }
+.js .sound-toggle {
+  position: relative;
+  display: inline-flex;
+  visibility: hidden;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-right: calc(var(--space-s) - var(--space-l)); // one group with "Registreeru"
+  padding: 0;
+  border: 1px solid rgb(159 191 198 / 0.6);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+  &.is-ready { visibility: inherit; }
+  &:hover { background: rgb(159 191 198 / 0.18); }
+}
+.sound-toggle__icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sound-toggle__speaker { fill: currentColor; }
+.sound-toggle:not(.is-on) .sound-toggle__waves,
+.sound-toggle.is-on .sound-toggle__cross { display: none; }
+@media (min-width: 64em) {
+  .sound-toggle__label { // the words are the button's name
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .js .site-header--light .sound-toggle { border-color: var(--dc-slate-600); }
+}
+
 // Below the desktop nav width: menu button + panel (JS). Without JS the links stay visible as a wrapped list.
 @media (max-width: 63.99em) {
   .js .menu-toggle { display: inline-flex; }
@@ -361,6 +408,24 @@ main:focus { outline: none; }
       border-bottom: 1px solid var(--dc-navy-700);
       font-size: 1.125rem;
     }
+  }
+  // the sound switch is the last row of the menu, with its words
+  .js .sound-toggle {
+    justify-content: flex-start;
+    gap: 0.75rem;
+    width: 100%;
+    height: auto;
+    min-height: 3.625rem;
+    margin: calc(-1 * var(--space-m)) 0 0;
+    border-width: 0 0 1px;
+    border-color: var(--dc-navy-700);
+    border-radius: 0;
+    font-size: 1.125rem;
+    font-weight: 500;
+    text-align: left;
+    &:hover { background: transparent; }
+    @media (hover: hover) { &:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; } }
+    .sound-toggle__icon { margin-left: -4px; } // the speaker lines up with the words above
   }
   .js .site-nav__cta { width: 100%; }
   .no-js .site-header__inner { flex-wrap: wrap; }
