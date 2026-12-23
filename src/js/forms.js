@@ -198,6 +198,17 @@ function showSummary(form, errors) {
   box.focus();
 }
 
+// A field that is hidden now can't have an error: its line leaves the summary, and an empty summary goes too.
+function dropFromSummary(form, name) {
+  const box = form.querySelector('[data-form-summary]');
+  const link = box.querySelector(`a[href="#${controlsOf(form, name)[0].id}"]`);
+  if (!link) return;
+  link.closest('li').remove();
+  const left = box.querySelectorAll('li').length;
+  if (left) box.querySelector('[data-summary-title]').textContent = MSG.summary(left);
+  else box.hidden = true;
+}
+
 export function initForms() {
   const forms = [...document.querySelectorAll('form[data-form]')];
   forms.forEach((form) => {
@@ -353,6 +364,7 @@ function initDonateExtras() {
     const choice = form.querySelector('[name="summa"]:checked');
     const isOther = choice?.value === 'muu';
     otherField.hidden = !isOther;
+    if (!isOther) dropFromSummary(form, 'muu_summa');
     const a = amountOf(form);
     const monthly = form.querySelector('[name="sagedus"]:checked')?.value === 'igakuine';
     const text = a.value ? `Anneta ${euro(a.value)}${NBSP}€${monthly ? ' kuus' : ''}` : 'Anneta';
