@@ -17,6 +17,7 @@ export function initSound() {
   const label = button.querySelector('[data-sound-label]');
   let want = false,
     on = false,
+    asked = false, // clicked on, but sound.js is still loading: the next click cancels
     ctx = null,
     sea = null,
     timer = 0;
@@ -47,6 +48,7 @@ export function initSound() {
     clearTimeout(timer);
     ctx?.close().catch(() => {});
     ctx = sea = null;
+    asked = false;
     update();
   };
   const start = () => {
@@ -82,7 +84,8 @@ export function initSound() {
   };
 
   button.addEventListener('click', () => {
-    want = !on;
+    want = !(on || (asked && !sea));
+    asked = want;
     remember();
     if (want) start();
     else {
