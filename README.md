@@ -1,12 +1,12 @@
 # Module 3: DeepCurrent front-end
 
-The website of DeepCurrent, an invented deep-sea research centre: Home, a list of expeditions with filters, six detail pages, a contact page, a page for registration and donations, and a 404 page. The text is in Estonian. It is a practice exam project: the forms check what you type and show the success message, but nothing is sent or saved.
+The website of DeepCurrent, an invented deep-sea research centre: Home, a list of expeditions with filters, six detail pages, a contact page, a page for registration and donations, and a 404 page. The text is in Estonian. It is a practice exam project: the forms check what you type and show the success message, but nothing is sent or saved. That needs JavaScript: without JavaScript the browser sends a valid form to the page's own address, where a plain file server ignores it. Module 4 is the version that saves.
 
 It is plain HTML, SCSS and JavaScript, built with Vite. There is no framework. The one runtime library is three.js, which draws the moving dots.
 
 ## Start it
 
-You need Node.js 22.13 or newer (tested with 24.12). In this folder:
+You need Node.js 24 (22.18 is the minimum; tested with 24.12). In this folder:
 
 ```
 npm ci
@@ -42,7 +42,7 @@ Then open http://localhost:4173/. Opening `dist/index.html` with a double click 
 | `src/js/` | Scripts, see below |
 | `src/shapes/` | The seahorse and the logo as SVG; the dots take their places from these |
 | `public/` | Files copied as they are: pictures, fonts, logo, icons |
-| `tools/` | Helper scripts. `copy-check.mjs` compares the texts of the built site with the approved texts (`wording-list.mjs` reads one of the two files). `hero-still.mjs` renders the still pictures of the dots; it needs Playwright and sharp, which are not installed here |
+| `tools/` | Helper scripts. `copy-check.mjs` compares the texts of the built site with the approved texts (`wording-list.mjs` reads one of the two files); those text files are not in this folder, so it can't run from here. `hero-still.mjs` renders the still pictures of the dots; it needs Playwright and sharp, which are not installed here |
 | `lighthouse/` | Lighthouse reports |
 | `vite.config.js` | The build: reads the data, prepares dates, prices and filter groups, makes the detail pages |
 | `eslint.config.js`, `stylelint.config.js`, `.prettierrc.json` | Rules for the code checks |
@@ -53,7 +53,7 @@ Then open http://localhost:4173/. Opening `dist/index.html` with a double click 
 |---|---|
 | `main.js` | Starts everything; menu, slider on Home, depth gauge, header bar |
 | `filters.js`, `glide.js` | Filters and sorting on the list; the rows glide to their new places |
-| `carousel.js` | Pictures on a detail page |
+| `carousel.js`, `scroll-stop.js` | Pictures on a detail page; tells the carousel and the slider when the scrolling has ended |
 | `forms.js`, `roll.js`, `ring.js` | Form checks and messages; the rolling total; the ring behind the success message |
 | `depth.js`, `sink.js` | The five ocean zones; the pins that sink to an expedition's depth |
 | `hero-dots.js`, `hero-shapes.js` | The dots on Home; their three shapes |
@@ -65,7 +65,7 @@ Then open http://localhost:4173/. Opening `dist/index.html` with a double click 
 
 | To change | Go to |
 |---|---|
-| An expedition, or add one | `src/data/expeditions.json`; its page, card, row and filter counts follow. Pictures go to `public/images/` in the sizes `src/partials/picture.hbs` lists, with a line in `src/data/alt-tekstid.json` |
+| An expedition, or add one | `src/data/expeditions.json`; its page, card, row and filter counts follow. Pictures go to `public/images/` in the sizes `src/partials/picture.hbs` lists, with a line in `src/data/alt-tekstid.json`. Written by hand, so check them too: the three expedition links in the footer (`src/partials/footer.hbs`), "kolm uut ekspeditsiooni" on Home (`index.html`) and the slider lines (`SLIDE_TEXT` in `vite.config.js`) |
 | Menu, footer | `src/partials/header.hbs`, `src/partials/footer.hbs` |
 | Text on a page | That page's `.html` file; slider lines are in `vite.config.js` |
 | Error and success messages of the forms | `src/js/forms.js` |
@@ -79,7 +79,7 @@ Then open http://localhost:4173/. Opening `dist/index.html` with a double click 
 - **Rows that glide.** The list changes at once; then each row is drawn at its old place and moves to the new one.
 - **Sound.** Off until you click the switch. The noise is calculated in the browser; there is no sound file.
 - **Less motion.** If the system asks for reduced motion, the pages stand still. The pause button stops the long movements.
-- **No JavaScript.** All content is in the HTML: the menu, the full list and the pictures work, and the browser checks the forms.
+- **No JavaScript.** All content is in the HTML: the menu, the full list and the pictures work, and the browser checks the forms. If the main script fails to load, the page goes back to this state.
 
 For testing, `/?freeze` shows one still frame of the dots, and `/?hero-slow` makes the effect behave as on a slow computer.
 
