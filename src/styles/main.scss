@@ -1006,9 +1006,11 @@ main:focus { outline: none; }
   border-radius: var(--radius);
 }
 // M3-G6: the photo moves a little slower than its frame while the track scrolls. The browser ties the movement to the slide's
-// place in the track (scroll-driven animation, no script). The photo is 12 % larger than its frame, so 6 % hangs over on each
-// side, and it never shifts more than 5 %: no edge can show, also when a phone's track springs past its end. Other browsers
+// place in the track (scroll-driven animation, no script). The photo is 8 % larger than its frame, so 4 % hangs over on each
+// side, and it never shifts more than 3 %: no edge can show, also when a phone's track springs past its end. Other browsers
 // (Safari before 26, Firefox before 159) and reduced motion keep the plain photo.
+// The vents photo has the robot and its cable 2 % from the left edge, so its left edge stays put (1 % hangs over, always) and
+// the photo grows to the right instead (object-position can't help: photo and frame are both 16:9).
 @supports (animation-timeline: --slide) and (view-timeline: --slide inline) {
   @media (prefers-reduced-motion: no-preference) {
     .slide { view-timeline: --slide inline; }
@@ -1017,12 +1019,17 @@ main:focus { outline: none; }
       border-radius: 0;
       animation: slide-photo linear both;
       animation-timeline: --slide;
+      &[src*='02-exp-vents'] { transform-origin: 0 50%; animation-name: slide-photo-left; }
     }
   }
 }
 @keyframes slide-photo {
-  from { transform: translateX(-5%) scale(1.12); }
-  to { transform: translateX(5%) scale(1.12); }
+  from { transform: translateX(-3%) scale(1.08); }
+  to { transform: translateX(3%) scale(1.08); }
+}
+@keyframes slide-photo-left {
+  from { transform: translateX(-1%) scale(1.02); }
+  to { transform: translateX(-1%) scale(1.1); }
 }
 .slide__body { display: grid; gap: var(--space-s); justify-items: start; max-width: 36em; }
 .slide__depth {
