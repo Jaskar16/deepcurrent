@@ -1,6 +1,6 @@
 # Module 3: DeepCurrent front-end
 
-The website of DeepCurrent, an invented deep-sea research centre: Home, a list of expeditions with filters, six detail pages, a contact page, a page for registration and donations, and a 404 page. The text is in Estonian. It is a practice exam project: the forms check what you type and show the success message, but nothing is sent or saved. That needs JavaScript: without JavaScript the browser sends a valid form to the page's own address, where a plain file server ignores it. Module 4 is the version that saves.
+The website of DeepCurrent, an invented deep-sea research centre: Home, a list of expeditions with filters, six detail pages, a contact page, a page for registration and donations, and a 404 page. The text is in Estonian. It is a practice exam project: the forms check what you type and show the success message, but nothing is sent or saved. That needs JavaScript: without JavaScript the browser sends a valid form to the page's own address, where a plain file server ignores or refuses it. Module 4 is the version that saves.
 
 It is plain HTML, SCSS and JavaScript, built with Vite. There is no framework. The one runtime library is three.js, which draws the moving dots.
 

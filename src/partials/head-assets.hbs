@@ -1,6 +1,6 @@
   <meta name="theme-color" content="#041019">
   <meta name="color-scheme" content="light only">
-  {{!-- If the main script does not arrive (error events of a <script> don't bubble, so this listens on the way down), the page goes back to its state without JavaScript: menu links in view, no buttons that do nothing. One line on purpose: module 4 allows this script by its hash, and a line break would hash differently on Windows. --}}
+  {{!-- If the main script does not arrive (error events of a script element don't bubble, so this listens on the way down), the page goes back to its state without JavaScript: menu links in view, no buttons that do nothing. One line on purpose: a content security policy can allow this script by its hash, and Windows line ends would change that hash. --}}
   <script>document.documentElement.classList.replace('no-js', 'js'); addEventListener('error', function (e) { if (e.target.type === 'module') document.documentElement.classList.replace('js', 'no-js'); }, true);</script>
   <link rel="preload" href="/fonts/sora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
