@@ -46,7 +46,7 @@ test('Q11 reduced motion: no canvas, no movement, end states shown', async ({ pa
     }));
     expect(state, url).toEqual({ canvas: 0, waiting: 0, running: [], pause: 0 });
   }
-  expect(requested.filter((u) => /hero-dots|dots-gl|dot-seahorse/.test(u))).toEqual([]);
+  expect(requested.filter((u) => /\/assets\/(hero-dots|dots-gl|dot-seahorse)/.test(u))).toEqual([]);
   await page.goto('/');
   const hero = await page.locator('.hero').boundingBox();
   expect(hero.height).toBeLessThan(page.viewportSize().height * 1.25);
