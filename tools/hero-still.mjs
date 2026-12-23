@@ -1,8 +1,9 @@
 // Renders the still pictures of the dot effects from the real page code:
-//   node tools/hero-still.mjs <url of a running preview> <folder that has playwright + sharp installed> [sub|seahorse] [out folder]
+//   node tools/hero-still.mjs <url of a running preview> <folder that has playwright + sharp installed> [sub|seahorse|donate] [out folder]
 // sub (default): the hero, one transparent frame (?freeze&bare = submarine + sonar, no snow) at time 0, cropped to the
 // picture's box. seahorse (M3-E): the dot seahorse of the donate block and the 404, one frame at time 0 (404 page,
-// ?freeze&bare), the canvas sized to the picture's frame.
+// ?freeze&bare), the canvas sized to the picture's frame. donate (M3-G6): the same for the donate block's phone picture,
+// whose body is brighter (Home, ?freeze&bare).
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -21,14 +22,16 @@ const jobs = [
   ['12-hero-sub-phone', 700, 1300, [[480, 1], [960, 2]]],
 ];
 const browser = await chromium.launch();
-if (mode === 'seahorse') {
+if (mode === 'seahorse' || mode === 'donate') {
+  const donate = mode === 'donate';
   // name, viewport (decides the dot count: phone or wide), [file width, pixel ratio]
-  for (const [name, width, height, sizes] of [['13-dot-seahorse', 1440, 900, [[320, 1], [640, 2]]], ['13-dot-seahorse-phone', 390, 844, [[180, 2], [270, 3]]]]) for (const [w, ratio] of sizes) {
+  for (const [name, width, height, sizes] of donate ? [['13-dot-seahorse-donate-phone', 390, 844, [[180, 2], [270, 3]]]] : [['13-dot-seahorse', 1440, 900, [[320, 1], [640, 2]]], ['13-dot-seahorse-phone', 390, 844, [[180, 2], [270, 3]]]]) for (const [w, ratio] of sizes) {
     const cw = w / ratio;
     const ch = Math.round(cw * (SEA_FRAME.h / SEA_FRAME.w));
     const page = await (await browser.newContext({ viewport: { width, height }, deviceScaleFactor: ratio })).newPage();
-    await page.goto(`${url}/404.html?freeze&bare`, { waitUntil: 'load' });
+    await page.goto(`${url}/${donate ? '' : '404.html'}?freeze&bare`, { waitUntil: 'load' });
     await page.addStyleTag({ content: `.dots__stage{position:fixed!important;inset:20px auto auto 20px!important;width:${cw}px!important;height:${ch}px!important;z-index:9}.dots__still{display:none!important}` });
+    if (donate) await page.evaluate(() => document.querySelector('.donate').scrollIntoView()); // it starts when its block is near
     await page.waitForFunction(() => window.__sea && window.__sea.state === 'frozen', null, { timeout: 60000 });
     const png = await page.evaluate(() => { window.__sea.freezeAt(0); return document.querySelector('.dots__canvas').toDataURL('image/png').split(',')[1]; });
     const img = () => sharp(Buffer.from(png, 'base64')).resize(w, Math.round(ch * ratio), { fit: 'fill' });

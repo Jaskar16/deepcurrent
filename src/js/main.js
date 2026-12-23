@@ -6,6 +6,7 @@ import { initCarousel } from './carousel.js';
 import { initForms } from './forms.js';
 import { restoreMotion } from './motion.js';
 import { initSink } from './sink.js';
+import { initSway } from './sway.js';
 
 // ---------- Mobile menu ----------
 function initMenu() {
@@ -267,3 +268,4 @@ initCarousel();
 initForms();
 initHero();
 initDots();
+initSway();

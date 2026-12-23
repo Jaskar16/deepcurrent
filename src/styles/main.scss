@@ -671,6 +671,7 @@ main:focus { outline: none; }
   align-items: start;
   gap: var(--space-m);
   --bubble-top: 0.25rem;
+  .mascot__img { transform-origin: 50% 36%; } // M3-G6: src/js/sway.js turns the picture around the chest; the bubble stays still
   .mascot__img img { width: 6.5rem; }
 }
 .mascot .bubble {
@@ -1001,6 +1002,25 @@ main:focus { outline: none; }
   aspect-ratio: 16 / 9;
   object-fit: cover;
   border-radius: var(--radius);
+}
+// M3-G6: the photo moves a little slower than its frame while the track scrolls. The browser ties the movement to the slide's
+// place in the track (scroll-driven animation, no script). The photo is 12 % larger than its frame, so 6 % hangs over on each
+// side, and it never shifts more than 5 %: no edge can show, also when a phone's track springs past its end. Other browsers
+// (Safari before 26, Firefox before 159) and reduced motion keep the plain photo.
+@supports (animation-timeline: --slide) and (view-timeline: --slide inline) {
+  @media (prefers-reduced-motion: no-preference) {
+    .slide { view-timeline: --slide inline; }
+    .slide__media { overflow: hidden; border-radius: var(--radius); }
+    .slide__media img {
+      border-radius: 0;
+      animation: slide-photo linear both;
+      animation-timeline: --slide;
+    }
+  }
+}
+@keyframes slide-photo {
+  from { transform: translateX(-5%) scale(1.12); }
+  to { transform: translateX(5%) scale(1.12); }
 }
 .slide__body { display: grid; gap: var(--space-s); justify-items: start; max-width: 36em; }
 .slide__depth {

@@ -16,12 +16,13 @@ import { joinGl, claimGl, ownsGl, leaveGl, NOISE, PUSH, CALM, PLACE, FRAG, breat
 const COUNT = { phone: 3000, wide: 6000 };
 // The still picture's frame, in units of the seahorse's height. Same numbers in tools/hero-still.mjs.
 export const SEA_FRAME = { w: 0.8, h: 1.12 };
+const BODY_PHONE = 2.2; // rerun tools/hero-still.mjs in donate mode after a change
 const LOOP = 16; // s, the 404's drift apart and back
 
 const VERT = /* glsl */ `
   attribute vec4 aC; attribute float aS; attribute vec3 aRnd;
   uniform vec2 uView; uniform vec3 uSea; // centre x, y, height (px)
-  uniform mat3 uRot; uniform float uTime; uniform float uDpr; uniform float uDot; uniform float uApart; uniform float uFade;
+  uniform mat3 uRot; uniform float uTime; uniform float uDpr; uniform float uDot; uniform float uApart; uniform float uFade; uniform float uBody;
   varying vec4 vC;
   ${NOISE} ${PUSH} ${CALM} ${PLACE}
   void main() {
@@ -31,6 +32,7 @@ const VERT = /* glsl */ `
     vec2 q = uSea.xy + vec2(w.x, -w.y) * uSea.z * kw * grow;
     float rim = 1.0 - abs(m.z);
     float a = aC.a * (m.z > -0.02 ? 0.34 + 0.4 * max(0.0, m.y * 0.7 + m.x * 0.4) + 0.75 * rim * rim + step(0.95, aC.a) * 0.45 : 0.12);
+    if (aC.a < 0.95) a *= uBody; // the donate block on phones: a brighter body, the outline stays as it is (see layout)
     // lost in the current: each dot is carried through the hero's flow field and drifts outwards, then comes back
     if (uApart > 0.001) {
       vec2 u = (q - uSea.xy) / uSea.z;
@@ -89,7 +91,7 @@ export async function startSeahorse(host) {
   geo.setAttribute('aRnd', new BufferAttribute(rnd, 3));
   const u = {
     uView: { value: new Vector2() }, uSea: { value: new Vector3() }, uRot: { value: new Matrix3() }, uTime: { value: 0 },
-    uDpr: { value: 1 }, uDot: { value: 1 }, uApart: { value: 0 }, uFade: { value: bare ? 0 : 1 },
+    uDpr: { value: 1 }, uDot: { value: 1 }, uApart: { value: 0 }, uBody: { value: 1 }, uFade: { value: bare ? 0 : 1 },
     uPush: { value: [0, 1, 2, 3].map(() => new Vector4(-9999, -9999, 0, 1)) },
     uText: { value: new Vector4(-1e4, -1e4, -1e4, -1e4) }, // the pause button's box when it sits over the stage (layout)
     uTop: { value: -1e4 },
@@ -105,6 +107,7 @@ export async function startSeahorse(host) {
   const camera = new Camera();
 
   // ---------- layout: the seahorse sits where the still picture shows it (object-fit: contain, centred) ----------
+  const narrow = matchMedia('(max-width: 47.99em)'); // where the page shows the phone's still picture
   let H = 100;
   const layout = () => {
     const box = stage.getBoundingClientRect();
@@ -116,6 +119,9 @@ export async function startSeahorse(host) {
     H = Math.min(box.width / SEA_FRAME.w, box.height / SEA_FRAME.h);
     u.uSea.value.set(box.width / 2, box.height / 2, H);
     u.uDot.value = H * 0.0030 * Math.sqrt(24000 / N);
+    // M3-G6: only 110 px tall there, the shaded body read dark. Same dots, same palette, more opaque. The still picture is
+    // drawn with this value too (13-dot-seahorse-donate-phone*), so the swap to the canvas shows no jump.
+    u.uBody.value = !lost && narrow.matches ? BODY_PHONE : 1;
     // a pause button over the stage (donate block, desktop): the dots near it fade out, so it never sits on them
     const b = button && !button.hidden ? button.getBoundingClientRect() : null;
     const over = b && b.right > box.left && b.left < box.right && b.bottom > box.top && b.top < box.bottom;
