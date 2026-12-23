@@ -46,7 +46,7 @@
                 <label for="r-ekspeditsioon">Ekspeditsioon <span class="req" aria-hidden="true">*</span></label>
                 <select id="r-ekspeditsioon" name="ekspeditsioon" required aria-describedby="r-ekspeditsioon-viga">
                   <option value="">Vali ekspeditsioon</option>
-                  {{#each site.all}}<option value="{{slug}}" data-name="{{nimi}}" data-date="{{dateText}}" data-price="{{hind_eur}}" data-seats="{{kohti_vabu}}"{{#if full}} disabled{{/if}}>{{nimi}}{{#if full}} – Kohad on täis{{/if}}</option>{{/each}}
+                  {{#each site.all}}<option value="{{slug}}" data-name="{{nimi}}" data-date="{{dateText}}" data-price="{{hind_eur}}" data-seats="{{kohti_vabu}}"{{#if full}} disabled{{/if}}>{{nimi}}{{#if full}} – kohad on täis{{/if}}</option>{{/each}}
                 </select>
                 <p class="form-field__error" id="r-ekspeditsioon-viga" hidden></p>
               </div>
