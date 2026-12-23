@@ -5,7 +5,7 @@ export const ZONES = [
   { from: 0, to: 200, name: 'Päikesevöönd', line: 'Valgust jagub fotosünteesiks.' },
   { from: 200, to: 1000, name: 'Hämaravöönd', line: 'Valgust on vähe, fotosünteesiks enam ei piisa.' },
   { from: 1000, to: 4000, name: 'Pimevöönd', line: 'Ainus valgus on loomade endi oma.' },
-  { from: 4000, to: 6000, name: 'Abüssaal', line: 'Külm, pime ja peaaegu lõputu tasandik.' },
+  { from: 4000, to: 6000, name: 'Abüssaalvöönd', line: 'Külm, pime ja peaaegu lõputu tasandik.' },
   { from: 6000, to: 11000, name: 'Süvikuvöönd', line: 'Ookeani sügavaimad süvikud.' },
 ];
 

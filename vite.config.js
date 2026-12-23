@@ -37,7 +37,7 @@ const SLIDE_TEXT = {
   'mustad-suitsetajad': 'Kuum mineraalirikas vesi ja elu, mis ei vaja päikest.',
   'kermadeci-suvik': `Maandur laskub 9${NBSP}800 meetri sügavusele.`,
   'hawaii-sugavrifid': 'Ainus reis, kus laskud ise allveesõidukiga.',
-  'porcupine-suvatasandik': 'Lühike ja rahulik reis peaaegu viie kilomeetri sügavuse põhja kohale.',
+  'porcupine-suvatasandik': 'Lühike ja rahulik reis ookeanipõhja kohale, peaaegu viie kilomeetri sügavusele.',
 };
 
 // Filter keys (URL query values) for /ekspeditsioonid/. Ranges per copy-et.md section 2:

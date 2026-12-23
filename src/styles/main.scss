@@ -1302,6 +1302,7 @@ main:focus { outline: none; }
   }
   .gauge__tick { white-space: nowrap; font-variant-numeric: tabular-nums; }
   .gauge__name {
+    margin-right: -0.5rem; // "Abüssaalvöönd" is 3 px wider than the column: it may use the panel's padding, or its last letter is cut
     max-height: 0;
     overflow: hidden;
     color: var(--dc-turquoise-500);

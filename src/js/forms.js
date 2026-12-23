@@ -16,7 +16,7 @@ const PHONE = /^\+[0-9][0-9 ]{6,17}$/;
 const digits = (s) => s.replace(/\D/g, '').length;
 
 const MSG = {
-  email: { empty: 'Kirjuta oma e-posti aadress.', bad: 'Kontrolli e-posti aadressi, näiteks nimi@domeen.ee.' },
+  email: { empty: 'Kirjuta oma e-posti aadress.', bad: 'Kontrolli e-posti aadressi. Õige kuju on näiteks nimi@domeen.ee.' },
   summary: (n) => (n === 1 ? 'Vormis on 1 viga. Paranda see ja proovi uuesti.' : `Vormis on ${n} viga. Paranda need ja proovi uuesti.`),
 };
 
@@ -68,7 +68,7 @@ const RULES = {
     if (!msg) errors.push(['sonum', 'Kirjuta oma sõnum.']);
     else if (msg.length < 10) errors.push(['sonum', 'Sõnum peab olema vähemalt 10 märki pikk.']);
     else if (msg.length > 2000) errors.push(['sonum', 'Sõnum võib olla kuni 2 000 märki.']);
-    if (!checked(form, 'nousolek')) errors.push(['nousolek', 'Sõnumi saatmiseks märgi nõusoleku kast.']);
+    if (!checked(form, 'nousolek')) errors.push(['nousolek', 'Sõnumi saatmiseks pead andma nõusoleku.']);
     return errors;
   },
   register(form) {
@@ -89,7 +89,7 @@ const RULES = {
     }
     if (!checked(form, 'kogemus')) errors.push(['kogemus', 'Vali oma kogemuse tase.']);
     if (!checked(form, 'vanus')) errors.push(['vanus', 'Ekspeditsioonidel saavad osaleda vähemalt 18-aastased.']);
-    if (!checked(form, 'nousolek')) errors.push(['nousolek', 'Registreerumiseks märgi nõusoleku kast.']);
+    if (!checked(form, 'nousolek')) errors.push(['nousolek', 'Registreerumiseks pead andma nõusoleku.']);
     return errors;
   },
   donate(form) {
@@ -99,7 +99,7 @@ const RULES = {
     if (!checked(form, 'sagedus')) errors.push(['sagedus', 'Vali, kas annetus on ühekordne või igakuine.']);
     const e = emailError(val(form, 'email'));
     if (e) errors.push(['email', e]);
-    if (!checked(form, 'nousolek')) errors.push(['nousolek', 'Annetamiseks märgi nõusoleku kast.']);
+    if (!checked(form, 'nousolek')) errors.push(['nousolek', 'Annetamiseks pead andma nõusoleku.']);
     return errors;
   },
 };
@@ -110,7 +110,7 @@ const SUCCESS = {
     const exp = selectedExpedition(form);
     const n = Number(val(form, 'osalejad'));
     const places = n === 1 ? '1 koht' : `${n} kohta`;
-    return `Aitäh, ${val(form, 'nimi')}. Registreerimine on vastu võetud: ${places} ekspeditsioonil „${exp.name}”, ${exp.date}. Kinnituse saadame aadressile ${val(form, 'email')}. Kuna see on õppetöö leht, päris kinnitust ega arvet ei tule.`;
+    return `Aitäh, ${val(form, 'nimi')}. Registreerimine on vastu võetud: ${places} ekspeditsioonil „${exp.name}“, ${exp.date}. Kinnituse saadame aadressile ${val(form, 'email')}. Kuna see on õppetöö leht, päris kinnitust ega arvet ei tule.`;
   },
   donate(form) {
     const sum = euro(amountOf(form).value);
