@@ -19,21 +19,32 @@
         return true;
       }
       function start(vt, slug) {
-        vt.ready.catch(function () {}); // a skipped transition is a plain page load, not an error
         if (!slug || !name(slug, vt)) { vt.skipTransition(); return false; }
         return true;
       }
+      // Safari 18.2-26.1 doesn't say where a page swap goes (no activation.entry.url), so the last plain click on a link is
+      // remembered: the slug, '' = the list, null = any other page, undefined = not known (Back, Forward)
+      var clicked;
+      addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a[href]');
+        clicked = a && !e.defaultPrevented && !e.button && !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) ? slugOf(a.href) : undefined;
+      });
       addEventListener('pageswap', function (e) {
-        if (!e.viewTransition) return;
-        var to = e.activation && slugOf(e.activation.entry.url), here = slugOf(location.href);
-        var slug = to !== null && !to !== !here ? to || here : ''; // list <-> detail only
-        try { if (start(e.viewTransition, slug)) sessionStorage.setItem(KEY, slug); } catch (err) { e.viewTransition.skipTransition(); }
+        var vt = e.viewTransition, entry = e.activation && e.activation.entry, url = entry && entry.url;
+        if (!vt) return;
+        vt.ready.catch(function () {}); // a skipped transition is a plain page load, not an error
+        var to = url ? slugOf(url) : clicked, here = slugOf(location.href);
+        var slug = here ? (to || to === null ? '' : here) : to || ''; // list <-> detail only; from a detail page an unknown target may be the list
+        // the next page checks this note against its own address: "slug" = the list goes to it, "<slug" = it goes to the list
+        try { sessionStorage.setItem(KEY, (here ? '<' : '') + slug); start(vt, slug); } catch (err) { vt.skipTransition(); }
       });
       addEventListener('pagereveal', function (e) {
-        if (!e.viewTransition) return;
-        var slug = '';
-        try { slug = sessionStorage.getItem(KEY); sessionStorage.removeItem(KEY); } catch (err) {}
-        start(e.viewTransition, slug);
+        var vt = e.viewTransition, here = slugOf(location.href), note = '';
+        clicked = undefined;
+        if (!vt) return;
+        vt.ready.catch(function () {});
+        try { note = sessionStorage.getItem(KEY) || ''; sessionStorage.removeItem(KEY); } catch (err) {}
+        start(vt, here ? (note === here ? here : '') : note.charAt(0) === '<' ? note.slice(1) : '');
       });
     })();
   </script>
