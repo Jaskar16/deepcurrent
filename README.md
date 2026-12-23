@@ -42,7 +42,7 @@ Then open http://localhost:4173/. Opening `dist/index.html` with a double click 
 | `src/js/` | Scripts, see below |
 | `src/shapes/` | The seahorse and the logo as SVG; the dots take their places from these |
 | `public/` | Files copied as they are: pictures, fonts, logo, icons |
-| `tools/` | Two helper scripts. `copy-check.mjs` compares the texts of the built site with a copy file. `hero-still.mjs` renders the still pictures of the dots; it needs Playwright and sharp, which are not installed here |
+| `tools/` | Helper scripts. `copy-check.mjs` compares the texts of the built site with the approved texts (`wording-list.mjs` reads one of the two files). `hero-still.mjs` renders the still pictures of the dots; it needs Playwright and sharp, which are not installed here |
 | `lighthouse/` | Lighthouse reports |
 | `vite.config.js` | The build: reads the data, prepares dates, prices and filter groups, makes the detail pages |
 | `eslint.config.js`, `stylelint.config.js`, `.prettierrc.json` | Rules for the code checks |

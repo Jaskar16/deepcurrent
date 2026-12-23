@@ -1,11 +1,15 @@
-// Compares the built site with the copy file (a Markdown document with every text of the site).
-// node tools/copy-check.mjs <dist folder> <copy file> [old strings file]   (any folder of saved pages works too)
+// Compares the built site with the approved texts.
+// node tools/copy-check.mjs <dist folder> <copy file.md> [wording list.md] [old strings.txt …]   (any folder of saved pages works too)
+// Copy file: a Markdown document with the texts of the site. Wording list: the texts that are not in it, see wording-list.mjs.
 // 1. No „…” quote (U+201D) and none of the old strings in the HTML, JS or CSS files.
 // 2. Every visible string, title, meta description, alt and aria-label of every page, and every Estonian string in the form script,
-//    is looked up in the copy file. What is not there word for word is listed: read that list, it is not an error by itself.
+//    is looked up in the approved texts. What is not there word for word is listed: read that list, it is not an error by itself.
 import fs from 'node:fs';
 import path from 'node:path';
-const [dist, copyFile, oldFile] = process.argv.slice(2);
+import { pieces, readWordingList } from './wording-list.mjs';
+const [dist, ...rest] = process.argv.slice(2);
+const [copyFile, listFile] = rest.filter((f) => f.endsWith('.md'));
+const oldFiles = rest.filter((f) => !f.endsWith('.md'));
 const files = [];
 (function walk(d) {
   for (const f of fs.readdirSync(d, { withFileTypes: true }))
@@ -25,10 +29,26 @@ const norm = (s) =>
     .trim();
 // markdown marks out, one long line per paragraph
 const copy = norm(fs.readFileSync(copyFile, 'utf8').replace(/[*`_]/g, ''));
-const has = (s) => copy.includes(s);
+const list = listFile ? pieces(readWordingList(listFile)).map(norm) : [];
+// "Vaata lähemalt: {nimi}" fits any name that is an approved text itself; numbers fit as they are
+const patterns = list
+  .filter((t) => /\{[^}]+\}/.test(t) && /\p{L}{3}/u.test(t.replace(/\{[^}]+\}/g, '')))
+  .map((t) => {
+    const fixed = t.split(/\{[^}]+\}/).map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    return new RegExp(`^${fixed.join('(.+)')}$`);
+  });
+const inTexts = (s) => copy.includes(s) || list.some((t) => t.includes(s));
+const has = (s) =>
+  inTexts(s) ||
+  patterns.some((r) =>
+    r
+      .exec(s)
+      ?.slice(1)
+      .every((v) => !/\p{L}{2}/u.test(v) || inTexts(v)),
+  );
 let bad = 0;
 // 1
-const olds = oldFile ? fs.readFileSync(oldFile, 'utf8').split(/\r?\n/).filter(Boolean) : [];
+const olds = oldFiles.flatMap((f) => fs.readFileSync(f, 'utf8').split(/\r?\n/).filter(Boolean));
 const texts = files
   .filter((f) => /\.(html|js|css)$/.test(f))
   .map((f) => [path.relative(dist, f).replace(/\\/g, '/'), norm(fs.readFileSync(f, 'utf8'))]);
@@ -62,7 +82,7 @@ for (const f of files.filter((x) => /assets.main-.*\.js$/.test(x)))
   for (const m of fs.readFileSync(f, 'utf8').matchAll(/(["'`])((?:(?!\1)[^\\\n]|\\.){6,400})\1/g))
     if (/[õäöü]|^[A-ZÕÄÖÜ][a-z]+ [a-z]/.test(m[2]) && !/[{};=<>]|=>/.test(m[2].replace(/\$\{[^}]*\}/g, '')))
       add(m[2], 'script');
-console.log(`\n${n} strings read, ${outside.size} different ones are not in the copy file word for word:`);
+console.log(`\n${n} strings read, ${outside.size} different ones are not in the approved texts word for word:`);
 for (const [s, w] of [...outside].sort((a, b) => a[0].localeCompare(b[0], 'et')))
   console.log(`- ${s}  [${[...w].slice(0, 3).join('; ')}${w.size > 3 ? `; +${w.size - 3}` : ''}]`);
 process.exitCode = bad ? 1 : 0;
