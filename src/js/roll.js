@@ -6,7 +6,11 @@
 // - A new value in the middle of a roll starts from what is drawn at that moment and always ends on the last value.
 // - No roll to or from "–" as a text, under reduced motion, or while the element isn't shown.
 const TIMING = { duration: 360, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'both' };
-const STRIP = '\u00A0\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9'; // row 0 is the empty place, digit d is row d + 1
+// Row 0 is the empty place, digit d is row d + 1. WebKit draws a digit that stands alone in a word without the equal-width
+// figures, so a digit with neighbours gets an invisible word joiner in its row, and a lone one ("6 900") gets none.
+const strip09 = (end) => ['\u00A0', ...'0123456789'].map((d) => d + end).join('\n');
+const STRIP = strip09('\u2060');
+const STRIP_LONE = strip09('');
 const running = new WeakMap();
 
 // where every visible character of the text is drawn: digits by place (0 = ones), other signs by themselves
@@ -22,7 +26,8 @@ function marks(el) {
     const r = range.getBoundingClientRect();
     const digit = /\d/.test(ch);
     if (digit) place -= 1;
-    out.set(digit ? place : ch, { ch, digit, row: digit ? Number(ch) + 1 : 0, x: r.left, top: r.top, height: r.height });
+    const lone = digit && !/\d/.test((text[i - 1] ?? '') + (text[i + 1] ?? ''));
+    out.set(digit ? place : ch, { ch, digit, lone, row: digit ? Number(ch) + 1 : 0, x: r.left, top: r.top, height: r.height });
   });
   return out;
 }
@@ -80,7 +85,7 @@ export function rollTo(el, text) {
     if (digit) {
       strip = document.createElement('span');
       strip.className = 'roll__strip';
-      strip.textContent = STRIP;
+      strip.textContent = a?.lone ? STRIP_LONE : STRIP;
       strip.animate([{ transform: `translateY(${-(b ? b.row : 0) * height}px)` }, { transform: `translateY(${-(a ? a.row : 0) * height}px)` }], TIMING);
       cell.append(strip);
     } else {
