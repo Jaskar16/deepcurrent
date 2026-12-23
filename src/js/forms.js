@@ -355,8 +355,10 @@ function initDonateExtras() {
     otherField.hidden = !isOther;
     const a = amountOf(form);
     const monthly = form.querySelector('[name="sagedus"]:checked')?.value === 'igakuine';
-    if (a.value) button.textContent = `Anneta ${euro(a.value)}${NBSP}€${monthly ? ' kuus' : ''}`;
-    else button.textContent = 'Anneta';
+    const text = a.value ? `Anneta ${euro(a.value)}${NBSP}€${monthly ? ' kuus' : ''}` : 'Anneta';
+    // Leaving the amount field fires "change" in the middle of a press on this button. Safari drops the press if the
+    // button's text node is replaced then, so the same text is never written again.
+    if (button.textContent !== text) button.textContent = text;
   };
   form.addEventListener('change', (e) => {
     update();
