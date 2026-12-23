@@ -12,6 +12,13 @@
     // The hero's height is decided here, before first paint, and never changes: tall (scroll story) unless the
     // reader asked for less motion or less data.
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !(navigator.connection && navigator.connection.saveData)) document.documentElement.classList.add('hero-scroll');
+    // The main script did not arrive (error events of a <script> don't bubble, so this listens on the way down): back to
+    // the page without JavaScript, menu links in view and no buttons that do nothing.
+    addEventListener('error', function (e) {
+      if (e.target.type !== 'module') return;
+      document.documentElement.classList.replace('js', 'no-js');
+      document.documentElement.classList.remove('hero-scroll'); // the script also lets go of the fixed header at the hero's end
+    }, true);
   </script>
 {{> sink-head }}
   <link rel="preload" href="/fonts/sora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
