@@ -2104,7 +2104,8 @@ input[type='radio'] {
   .dots__motion[hidden] { display: inline-flex; visibility: hidden; } // its row is kept, so the caption never moves (CLS 0)
 }
 @media (min-width: 75em) { // wide screens: the seahorse fills the space to the right of the text
-  .lost__inner { grid-template-columns: minmax(0, 48rem) minmax(0, 1fr); align-items: center; }
+  // 16rem = the stage's width below: its column never gets narrower, so the page never gets wider than the window (it did at 1200-1216 px)
+  .lost__inner { grid-template-columns: minmax(0, 48rem) minmax(16rem, 1fr); align-items: center; }
   .mascot--lost {
     grid-template-columns: auto;
     grid-template-areas: 'stage' 'cap' 'btn';
