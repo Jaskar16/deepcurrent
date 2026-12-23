@@ -1,9 +1,9 @@
-// DeepCurrent moodul 3 (M3-G8): soft, low ocean noise made with the Web Audio API. No audio file, no worklet, no blob or data URL.
+// Soft, low ocean noise made with the Web Audio API. No audio file, no worklet, no blob or data URL.
 // Lazy chunk: sound-toggle.js loads it after the first click on the sound switch. createSea() also runs in an
-// OfflineAudioContext, which is how its loudness, loop and spectrum are measured (lighthouse/m3-g8/scripts/render8.mjs).
+// OfflineAudioContext, which is how its loudness, loop and spectrum are measured.
 const SECONDS = 10; // length of the loop
 const SEAM = 1; // its last second is mixed into its first one, so the loop has no edge
-const LEVEL = 0.5; // master volume with the sound on (measured: see HANDOVER, M3-G8)
+const LEVEL = 0.5; // master volume with the sound on (measured: about -29 dBFS on average, peaks near -14 dBFS)
 const IN = 0.9; // fade-in time constant in seconds: full after about 4 s
 
 // Brown-like noise (random steps with a slow pull back to zero): the lower, the stronger, as under water.

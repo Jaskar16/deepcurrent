@@ -1,4 +1,4 @@
-// Ocean zones (copy-et.md section 9; limits per NOAA and WHOI).
+// Ocean zones (limits per NOAA and WHOI).
 // The gauge gives every zone the same height (a piecewise-linear scale), so the thin
 // 0-200 m sunlight zone stays visible next to the 5 000 m deep zone. Inside a zone the scale is linear.
 export const ZONES = [

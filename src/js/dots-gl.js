@@ -1,4 +1,4 @@
-// DeepCurrent moodul 3 (M3-E): what the two dot effects share (the hero in hero-dots.js, the seahorse in
+// What the two dot effects share (the hero in hero-dots.js, the seahorse in
 // dot-seahorse.js): ONE WebGL context per page, and the shader pieces both use.
 //
 // One context: there is a single canvas + WebGLRenderer. Each effect joins as an "owner"; the one on screen claims the
@@ -28,7 +28,7 @@ export function joinGl(owner, { freeze = false } = {}) {
     gl = { canvas, context, renderer, owners: new Set(), current: null };
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
-      // M3-F: our own forceContextLoss() in leaveGl() fires this after gl is gone (WebKit): nobody to tell then
+      // our own forceContextLoss() in leaveGl() fires this after gl is gone (WebKit): nobody to tell then
       if (!gl || gl.canvas !== canvas) return;
       const all = [...gl.owners];
       all.forEach((o) => o.lost());
@@ -69,7 +69,7 @@ export const NOISE = /* glsl */ `
   vec2 current(vec2 p, float t) { // a cheap swirling field
     return vec2(sin(p.y * 3.1 + t * 0.7) + 0.5 * sin(p.y * 7.3 - p.x * 2.0 + t), cos(p.x * 2.7 - t * 0.6) + 0.5 * cos(p.x * 6.1 + p.y * 3.0 + t * 1.1));
   }
-  // M3-D2: a flow field without sources or sinks (the curl of a stream function), so dots circle in eddies
+  // A flow field without sources or sinks (the curl of a stream function), so dots circle in eddies
   // like water instead of bunching up. psi = sin(1.7x + t) sin(1.3y - 0.8t) + 0.5 sin(3.1x - 2.3y + 1.3t)
   vec2 curl(vec2 p, float t) {
     float a = p.x * 1.7 + t, b = p.y * 1.3 - t * 0.8, c = p.x * 3.1 - p.y * 2.3 + t * 1.3;
@@ -92,7 +92,7 @@ export const PUSH = /* glsl */ `
   }`;
 export const CALM = /* glsl */ `
   uniform vec4 uText; // the text block: x0, y0, x1, y1 (px). Dots inside it are dimmed, so the words stay readable
-  uniform float uTop; // M3-D2: the header's bottom (px); dots above it are dimmed too, so its words stay readable
+  uniform float uTop; // the header's bottom (px); dots above it are dimmed too, so its words stay readable
   float calm(vec2 q) {
     vec2 d = max(uText.xy - q, q - uText.zw);
     return smoothstep(-6.0, 34.0, max(d.x, d.y)) * smoothstep(uTop - 10.0, uTop + 6.0, q.y);

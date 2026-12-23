@@ -1,4 +1,4 @@
-// DeepCurrent moodul 3 styles. Mobile-first: base = 390 design, 48em (768) = tablet design,
+// Mobile-first: base = 390 design, 48em (768) = tablet design,
 // 75em (1200) = desktop layout of the 1920 design. Fluid type and space in between (clamp).
 @use 'tokens' as t;
 
@@ -53,11 +53,11 @@
 :root {
   @include t.dc-color-tokens;
 
-  // M3-F: the site draws its own dark and light surfaces; "only" tells Safari (Adaptive Dark Mode) and other browsers
+  // The site draws its own dark and light surfaces; "only" tells Safari (Adaptive Dark Mode) and other browsers
   // never to auto-darken it (WebKit blog 18541). Same value as the color-scheme meta in every page head.
   color-scheme: light only;
 
-  // Zone surfaces: the page is a descent, one surface per ocean zone (copy-et.md section 9).
+  // Zone surfaces: the page is a descent, one surface per ocean zone.
   --zone-sun: var(--dc-mist-100); // 0–200 m
   --zone-twilight: #d6e8ea; // 200–1 000 m (mist-100 toward mist-300; navy text 12.8:1, slate 5.3:1)
   --zone-midnight: var(--dc-navy-700); // 1 000–4 000 m
@@ -310,10 +310,10 @@ main:focus {
   position: absolute;
   inset: 0 0 auto;
 
-  // keeps the logo and links readable over the photo's light rays (measured in the report)
+  // keeps the logo and links readable over the photo's light rays
   background: linear-gradient(rgb(4 16 25 / 0.78), rgb(4 16 25 / 0));
 
-  // M3-F: the dark bar behind the logo and menu, on as soon as page content can slide under the fixed header
+  // The dark bar behind the logo and menu, on as soon as page content can slide under the fixed header
   // (main.js initHeader sets --cover 0..1 from the scroll position; no time-based fade) and while the menu is open.
   // It ends space-s below the logo/menu, like the light pages' header; the gradient above stays as its soft lower edge.
   // Without backdrop-filter the 0.92 abyss alone keeps the header words above 4.5:1 over the brightest dot or word.
@@ -451,7 +451,7 @@ main:focus {
   }
 }
 
-// M3-G8: the sound switch (sound-toggle.js). Its place is kept from first paint, the button shows once its script runs;
+// The sound switch (sound-toggle.js). Its place is kept from first paint, the button shows once its script runs;
 // without JS there is no button. Off = speaker with a cross, on = speaker with waves (shape, not only colour).
 .sound-toggle {
   display: none;
@@ -601,7 +601,7 @@ main:focus {
 }
 
 // ---------- Hero ----------
-// M3-D1: a dark stage with the dot submarine (still picture first, then the canvas of src/js/hero-dots.js).
+// A dark stage with the dot submarine (still picture first, then the canvas of src/js/hero-dots.js).
 // .hero-scroll (set in the head, before first paint) makes the section taller than its content: the content is pinned
 // with position: sticky while the reader scrolls past, and the dots change shape. Without it: a normal one-screen hero.
 .hero {
@@ -746,10 +746,10 @@ main:focus {
   white-space: nowrap;
 }
 
-// the scroll story, only where the whole text block fits the pinned screen (the "pin query", HANDOVER).
+// The scroll story, only where the whole text block fits the pinned screen (the "pin query").
 // Landscape phones never match it (too low): they get the interactive submarine in a one-screen hero, no pin, no morph.
-// M3-D2: while the hero is pinned the header stays fixed at the top; main.js releases it (.is-released) at the hero's end,
-// so it scrolls away with the hero as before. Without JS the header is the absolute overlay of run D1.
+// While the hero is pinned the header stays fixed at the top; main.js releases it (.is-released) at the hero's end,
+// so it scrolls away with the hero. Without JS the header is an absolute overlay.
 @media (min-height: 40em), (min-width: 64em) and (min-height: 37em) {
   .hero-scroll .hero {
     height: 220svh;
@@ -793,7 +793,7 @@ main:focus {
 }
 
 // upright phones: the submarine larger, its sonar runs off the right edge.
-// M3-D2, visible viewport: the buttons and the pause button end --hero-reserve above the bottom of 100svh, so Safari's
+// Visible viewport: the buttons and the pause button end --hero-reserve above the bottom of 100svh, so Safari's
 // bottom toolbar (iOS 26 floats it over the page) never covers them. The stage gives up its room first (the submarine
 // gets smaller and reaches behind the title, where its dots are dimmed); the words never change.
 @media (max-width: 47.99em) and (orientation: portrait) {
@@ -811,7 +811,7 @@ main:focus {
     object-position: 0 50%;
   }
 
-  // M3-F: the still picture's dots fade out where the stage reaches behind the title, the same zone the canvas dims
+  // The still picture's dots fade out where the stage reaches behind the title, the same zone the canvas dims
   // (calm() in dots-gl.js: from about 34 px above the text to its top), so the title stays readable at first paint
   // and whenever the still is all there is (reduced motion, Save-Data, no WebGL, the watchdog).
   .hero__still {
@@ -829,8 +829,8 @@ main:focus {
     bottom: var(--hero-reserve);
   }
 
-  // M3-F: the buttons' row stops short of the pause button (44 px + a gap): on 428-430 px phones both buttons fitted on
-  // one row and the pause button covered the end of "Toeta uuringuid"; now the second button wraps, as below 413 px
+  // The buttons' row stops short of the pause button (44 px + a gap). Without it both buttons fit on
+  // one row on 428-430 px phones and the pause button covers the end of "Toeta uuringuid"
   .hero__actions {
     padding-right: 3.25rem;
   }
@@ -868,7 +868,7 @@ main:focus {
     min-width: 24rem;
   }
 
-  // M3-G3: with the gauge on screen the button ends 12 px before it (the gauge's left edge is 8.75rem from the right)
+  // With the gauge on screen the button ends 12 px before it (the gauge's left edge is 8.75rem from the right)
   .hero__motion {
     right: max(1.25rem, calc(var(--gauge-room) + 0.5rem));
     padding: 0 1rem 0 0.625rem;
@@ -882,7 +882,7 @@ main:focus {
   }
 }
 
-// M3-D2, landscape phones (wide and at most 31.99em = 511 px high, e.g. 667 x 375, 844 x 390, 932 x 430): text left,
+// Landscape phones (wide and at most 31.99em = 511 px high, e.g. 667 x 375, 844 x 390, 932 x 430): text left,
 // submarine right, smaller type and tighter gaps so both buttons are in the first screen. Layout only, same words.
 @media (orientation: landscape) and (max-height: 31.99em) {
   .hero__pin {
@@ -1129,7 +1129,7 @@ main:focus {
   }
 }
 
-// M3-C2: "Meist" mascot, large, with its quote as a speech bubble. Phones/tablets: mascot + bubble side by
+// "Meist" mascot, large, with its quote as a speech bubble. Phones/tablets: mascot + bubble side by
 // side above the text; desktop: a second column beside the text, the mascot about as tall as the text block.
 .mascot--hello {
   display: grid;
@@ -1139,7 +1139,7 @@ main:focus {
 
   --bubble-top: 0.25rem;
 
-  // M3-G6: src/js/sway.js turns the picture around the chest; the bubble stays still. Above the bubble in the stacking order:
+  // src/js/sway.js turns the picture around the chest; the bubble stays still. Above the bubble in the stacking order:
   // otherwise the moving picture pushes the bubble onto a layer of its own and its words are drawn with coarser edges.
   .mascot__img {
     position: relative;
@@ -1221,7 +1221,7 @@ main:focus {
   }
 }
 
-// ---------- Dot seahorse (M3-E: donate block, 404) ----------
+// ---------- Dot seahorse (donate block, 404) ----------
 // The stage holds the still picture and, while the dots run, the page's shared canvas over it (same box, same pose).
 .dots__stage {
   position: absolute;
@@ -1681,7 +1681,7 @@ main:focus {
   border-radius: var(--radius);
 }
 
-// M3-G6: the photo moves a little slower than its frame while the track scrolls. The browser ties the movement to the slide's
+// The photo moves a little slower than its frame while the track scrolls. The browser ties the movement to the slide's
 // place in the track (scroll-driven animation, no script). The photo is 8 % larger than its frame, so 4 % hangs over on each
 // side, and it never shifts more than 3 %: no edge can show, also when a phone's track springs past its end. Other browsers
 // (Safari before 26, Firefox before 159) and reduced motion keep the plain photo.
@@ -1842,7 +1842,7 @@ main:focus {
   justify-self: end;
 }
 
-// M3-E: the dot seahorse. Its box keeps the old mascot's size (5.5rem, phones and tablets) or the rows' height
+// The dot seahorse. Its box is 5.5rem (phones and tablets) or as high as the rows beside it
 // (desktop), so nothing else moves; the picture reaches up into the block's top padding.
 .donate__mascot {
   grid-area: mascot;
@@ -2119,7 +2119,7 @@ main:focus {
     display: none;
   }
 
-  // M3-G3: one sonar ring from the marker when a new zone is reached (gaugeRing() in main.js). Under the words of the scale.
+  // One sonar ring from the marker when a new zone is reached (gaugeRing() in main.js). Under the words of the scale.
   .gauge__ring {
     display: block;
     position: absolute;
@@ -2137,7 +2137,7 @@ main:focus {
 }
 
 // ======================================================================
-// M3-B1: light pages (/ekspeditsioonid/ and the detail pages)
+// Light pages (/ekspeditsioonid/ and the detail pages)
 // They sit at the surface: mist background, navy text, the light logo.
 // The descent shows as each expedition's depth on the shared five-zone scale.
 // ======================================================================
@@ -2413,7 +2413,7 @@ select {
     display: none;
   }
 
-  // M3-C2 (F1): one row. "Filtreeri" is floated, so it is not the fieldset's rendered legend but a flex item
+  // One row. "Filtreeri" is floated, so it is not the fieldset's rendered legend but a flex item
   // that sits on the selects' row; the selects share the row width; "Tühjenda filtrid" ends the same row.
   // The selects keep their natural width (never cut a chosen option); where the row is too narrow (about 768-900 px)
   // "Tühjenda filtrid" wraps under the row instead.
@@ -2445,15 +2445,7 @@ select {
 
   .filters__actions {
     flex: none;
-  }
-}
-
-// "Tühjenda filtrid" right-aligned from 768 px up (Jaskar, 2026-12-21): on the selects' row where it fits
-// (measured: from about 900 px), else on its own line under it. At 768 the row needs ~813 px of a 709 px
-// panel without cutting a chosen option.
-@media (min-width: 48em) {
-  .filters__actions {
-    margin-left: auto;
+    margin-left: auto; // right-aligned, on the selects' row or on its own line
   }
 }
 
@@ -2482,7 +2474,7 @@ select {
   display: none;
 }
 
-// Rows on their way to a new place (src/js/glide.js, M3-G5): never drawn outside the list, and one passes behind the other.
+// Rows on their way to a new place (src/js/glide.js): never drawn outside the list, and one passes behind the other.
 .exp-list.is-gliding {
   overflow-y: clip;
 
@@ -2945,7 +2937,7 @@ select {
     color: var(--dc-mist-100);
   }
 
-  // M3-C2: now right under the title; a hairline separates the booking from the facts below it
+  // Right under the title; a hairline separates the booking from the facts below it
   padding-bottom: var(--space-m);
   border-bottom: 1px solid rgb(159 191 198 / 0.25);
 }
@@ -3046,7 +3038,7 @@ select {
 }
 
 // ======================================================================
-// M3-B2: forms (/kontakt/, /registreerimine/) and the 404
+// Forms (/kontakt/, /registreerimine/) and the 404
 // Forms sit at the surface like the other light pages; the donation part is one zone deeper
 // (twilight). The 404 is the bottom of the descent: the hadal surface.
 // ======================================================================
@@ -3279,7 +3271,7 @@ input[type='radio'] {
   gap: var(--space-s) var(--space-m);
 }
 
-// M3-C2 (W1): the total right before the submit button on phones/tablets (same surface as the summary panel)
+// The total right before the submit button on phones/tablets (same surface as the summary panel)
 .form__total {
   display: flex;
   align-items: baseline;
@@ -3300,7 +3292,7 @@ input[type='radio'] {
   letter-spacing: -0.02em;
 }
 
-// M3-G7: a total that rolls to its new value (roll.js): the real text is only invisible, .roll is the copy on top of it
+// A total that rolls to its new value (roll.js): the real text is only invisible, .roll is the copy on top of it
 .is-rolling {
   opacity: 0;
 }
@@ -3359,7 +3351,7 @@ input[type='radio'] {
   }
 }
 
-// M3-G7: one sonar ring behind the message (ring.js)
+// One sonar ring behind the message (ring.js)
 .form-success__ring {
   position: absolute;
   z-index: -1;
@@ -3726,7 +3718,7 @@ input[type='radio'] {
 }
 
 .mascot--lost {
-  // M3-E: dot seahorse on the left, the quote and the pause button beside it
+  // Dot seahorse on the left, the quote and the pause button beside it
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-areas: 'stage cap' 'stage btn';
@@ -3784,7 +3776,7 @@ input[type='radio'] {
   }
 }
 
-// ---------- Photo transition (M3-G4) ----------
+// ---------- Photo transition ----------
 // List row photo <-> first photo of the detail page. partials/photo-head.hbs switches it on and names the photo.
 // Both photos are the same 16:9 crop, so they lie on top of each other without a fade: no ghosting, and while the larger
 // file is still loading the smaller one shows. The corners are cut on the moving box, so they stay round and unstretched.

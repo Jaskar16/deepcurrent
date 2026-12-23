@@ -1,4 +1,4 @@
-// DeepCurrent moodul 3: the rows of /ekspeditsioonid/ glide to their new places when a filter or the sorting changes (M3-G5).
+// The rows of /ekspeditsioonid/ glide to their new places when a filter or the sorting changes.
 // FLIP with the Web Animations API: the list changes at once (order, hidden rows, page height, count), then every row that
 // stays is drawn from where it just was and moves to its new place; a row that comes back fades in; a row that leaves is gone
 // at once. Only transform and opacity move, so nothing here can change the layout, the URL or what a screen reader gets.

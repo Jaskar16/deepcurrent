@@ -27,8 +27,8 @@
       <p class="study-note">See on õppetöö jaoks tehtud leht. Registreerimisi ja makseid päriselt ei tehta ning raha ei liigu.</p>
     </div>
 
-    {{!-- Both forms are front-end only in M3 (src/js/forms.js): validation and the success state, nothing is sent.
-         M4-3 gives them a real action. Without JS the browser's own validation runs. --}}
+    {{!-- Both forms are front-end only (src/js/forms.js): validation and the success state, nothing is sent.
+         Module 4 gives them a real action. Without JS the browser's own validation runs. --}}
     <section class="form-section" id="ekspeditsioon" aria-labelledby="reg-title" tabindex="-1">
       <div class="wrap">
         <div class="form-section__head">
@@ -113,7 +113,7 @@
                 <p class="form-field__error" id="r-nousolek-viga" hidden></p>
               </div>
 
-              {{!-- M3-C2 (W1): phones/tablets see the total right before the button (the summary panel sits below the form there); hidden from 64em, where the panel is beside the form --}}
+              {{!-- Phones and tablets see the total right before the button (the summary panel sits below the form there); hidden from 64em, where the panel is beside the form --}}
               <p class="form__total"><span class="form__total-label">Kokku</span> <span class="num form__total-value" data-sum-inline>–</span></p>
               <div class="form__submit">
                 <button class="btn btn--primary" type="submit" data-busy-text="Saadan…">Registreeru</button>

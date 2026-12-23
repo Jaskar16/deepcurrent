@@ -1,4 +1,4 @@
-// DeepCurrent moodul 3: the depth pins sink. One module for the Home and "Vaata ka" cards (exp-card), the list rows
+// The depth pins sink. One module for the Home and "Vaata ka" cards (exp-card), the list rows
 // (exp-row) and the detail page's ruler. A pin sinks once per page load from 0 m to its depth when its number comes
 // into view; where the number carries [data-sink-num] it counts along with the pin.
 // - The end state is in the HTML and CSS. The start state (pin at 0, number replaced by a drawn "0") applies only while

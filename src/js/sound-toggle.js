@@ -1,4 +1,4 @@
-// DeepCurrent moodul 3 (M3-G8): the sound switch in the header / in the open menu ("Lülita heli sisse" / "Lülita heli välja").
+// The sound switch in the header / in the open menu ("Lülita heli sisse" / "Lülita heli välja").
 // Off by default. Until the visitor asks for sound there is no AudioContext and sound.js (the sound itself) is not loaded.
 // iOS Safari lets a page make sound only from inside a tap, so the context is created and resumed right in the click
 // handler and sound.js is loaded after that. "want" = what the visitor chose (remembered for the session);

@@ -1,8 +1,8 @@
-// Contact, registration and donation forms (M3: front-end only, nothing is sent anywhere).
+// Contact, registration and donation forms (front-end only, nothing is sent anywhere).
 // The HTML keeps the native validation attributes (required, type, min/max, maxlength) so the browser
-// still checks the form without JS. With JS: novalidate, then our own checks with the copy-et.md
+// still checks the form without JS. With JS: novalidate, then our own checks with
 // messages next to each field (aria-invalid + aria-describedby), an error summary that takes focus,
-// and the success state. M4-3 replaces the success step with a real request.
+// and the success state. Module 4 sends the forms to a server.
 
 import { successRing } from './ring.js';
 import { rollTo } from './roll.js';
@@ -236,7 +236,7 @@ export function initForms() {
         return;
       }
       form.querySelector('[data-form-summary]').hidden = true;
-      // M3: no request. Show the "sending" label for a moment, then the success state.
+      // No request here. Show the "sending" label for a moment, then the success state.
       const button = form.querySelector('[type="submit"]');
       const label = button.textContent;
       button.textContent = button.dataset.busyText;
@@ -251,7 +251,7 @@ export function initForms() {
         success.focus();
         // the page got shorter, and Safari's own focus scroll can leave a phone just below the message (donation form)
         if (success.getBoundingClientRect().top < 0) success.scrollIntoView({ block: 'center' });
-        successRing(success); // M3-G7: after the message and the focus, so it delays neither
+        successRing(success); // after the message and the focus, so it delays neither
         button.textContent = label;
         button.disabled = false;
       }, 400);
@@ -303,7 +303,7 @@ function initRegisterExtras() {
   const out = (k) => sum.querySelector(`[data-sum-${k}]`);
   const inline = form.querySelector('[data-sum-inline]');
 
-  // M3-G7: the total rolls to its new value when the visitor changes something (roll.js), never at load
+  // The total rolls to its new value when the visitor changes something (roll.js), never at load
   const update = (setTotal = rollTo) => {
     const exp = selectedExpedition(form);
     const n = Number(count.value);
@@ -317,7 +317,7 @@ function initRegisterExtras() {
     out('count').textContent = okCount ? String(n) : '–';
     const total = exp && okCount ? `${num(n * exp.price)}${NBSP}€` : '–';
     setTotal(out('total'), total);
-    if (inline) setTotal(inline, total); // M3-C2: the same total right before the button (phones/tablets)
+    if (inline) setTotal(inline, total); // the same total right before the button (phones/tablets)
   };
 
   const slug = new URLSearchParams(location.search).get('ekspeditsioon');

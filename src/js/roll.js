@@ -1,4 +1,4 @@
-// DeepCurrent moodul 3 (M3-G7): a price rolls to its new value like a counter (/registreerimine/, the two totals).
+// A price rolls to its new value like a counter (/registreerimine/, the two totals).
 // The element itself gets its final text at once: layout, screen readers and tests never see anything else. For 360 ms it is
 // only invisible (opacity 0), and an aria-hidden copy of it, laid exactly on top, shows a strip 0-9 for every digit.
 // - Every character is placed where the browser draws it in the real text, so the copy can't move the layout and nothing

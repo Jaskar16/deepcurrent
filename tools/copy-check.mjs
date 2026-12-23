@@ -1,8 +1,8 @@
-// Compares the built site with the approved copy file.
-// node tools/copy-check.mjs <dist folder> <copy-et-approved.md> [old strings file]   (module 4: pass a folder of saved pages)
+// Compares the built site with the copy file (a Markdown document with every text of the site).
+// node tools/copy-check.mjs <dist folder> <copy file> [old strings file]   (any folder of saved pages works too)
 // 1. No „…” quote (U+201D) and none of the old strings in the HTML, JS or CSS files.
 // 2. Every visible string, title, meta description, alt and aria-label of every page, and every Estonian string in the form script,
-//    is looked up in the approved file. What is not there word for word is listed: read that list, it is not an error by itself.
+//    is looked up in the copy file. What is not there word for word is listed: read that list, it is not an error by itself.
 import fs from 'node:fs';
 import path from 'node:path';
 const [dist, copyFile, oldFile] = process.argv.slice(2);
@@ -62,7 +62,7 @@ for (const f of files.filter((x) => /assets.main-.*\.js$/.test(x)))
   for (const m of fs.readFileSync(f, 'utf8').matchAll(/(["'`])((?:(?!\1)[^\\\n]|\\.){6,400})\1/g))
     if (/[õäöü]|^[A-ZÕÄÖÜ][a-z]+ [a-z]/.test(m[2]) && !/[{};=<>]|=>/.test(m[2].replace(/\$\{[^}]*\}/g, '')))
       add(m[2], 'script');
-console.log(`\n${n} strings read, ${outside.size} different ones are not in the approved file word for word:`);
+console.log(`\n${n} strings read, ${outside.size} different ones are not in the copy file word for word:`);
 for (const [s, w] of [...outside].sort((a, b) => a[0].localeCompare(b[0], 'et')))
   console.log(`- ${s}  [${[...w].slice(0, 3).join('; ')}${w.size > 3 ? `; +${w.size - 3}` : ''}]`);
 process.exitCode = bad ? 1 : 0;

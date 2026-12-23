@@ -1,4 +1,4 @@
-// DeepCurrent moodul 3: the one motion switch ("Peata liikumine" / "Jätka liikumist"), WCAG 2.2.2.
+// The one motion switch ("Peata liikumine" / "Jätka liikumist"), WCAG 2.2.2.
 // State = class "motion-paused" on <html>, remembered for the session; every change sends the event
 // "dc:motion" on document ({ detail: { paused } }), so any moving part of the site can follow the same switch.
 const KEY = 'dc-motion-paused';

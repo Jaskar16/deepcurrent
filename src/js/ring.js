@@ -1,4 +1,4 @@
-// DeepCurrent moodul 3 (M3-G7): one sonar ring behind the success message of a form, "the signal went through".
+// One sonar ring behind the success message of a form, "the signal went through".
 // It is decoration only: the message is already shown and has the focus when this is called, the ring is aria-hidden, takes
 // no space and no clicks, and removes itself. It starts when the message is on the screen; never under reduced motion.
 // A block that is still hidden gets no ring: module 4 keeps the block hidden while it sends the form for real (m4.js).

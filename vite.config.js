@@ -1,4 +1,4 @@
-// DeepCurrent moodul 3: Vite multi-page build.
+// Vite multi-page build.
 // Header, footer and repeated blocks are Handlebars partials (src/partials), filled at build time
 // from src/data/expeditions.json, so the built HTML is plain static HTML (no runtime templating).
 import { resolve, dirname } from 'node:path';
@@ -45,7 +45,7 @@ function dateRange(a, b) {
   return `${d1}.${NBSP}${MONTHS[m1 - 1]} ${y1} – ${d2}.${NBSP}${MONTHS[m2 - 1]} ${y2}`;
 }
 
-// Slider lines (copy-et.md, Avaleht > Slaider "Populaarsed"), keyed by slug.
+// One line per slide of the "Populaarsed" slider on Home, keyed by slug.
 const SLIDE_TEXT = {
   'mustad-suitsetajad': 'Kuum mineraalirikas vesi ja elu, mis ei vaja päikest.',
   'kermadeci-suvik': `Maandur laskub 9${NBSP}800 meetri sügavusele.`,
@@ -53,7 +53,7 @@ const SLIDE_TEXT = {
   'porcupine-suvatasandik': 'Lühike ja rahulik reis ookeanipõhja kohale, peaaegu viie kilomeetri sügavusele.',
 };
 
-// Filter keys (URL query values) for /ekspeditsioonid/. Ranges per copy-et.md section 2:
+// Filter keys (URL query values) for /ekspeditsioonid/.
 // "kuni" includes the limit (<=), "üle 4 000" = > 4 000.
 const slugify = (t) =>
   t
@@ -149,18 +149,17 @@ function contextFor(pagePath) {
   return { site, page, related: page ? related(page) : [] };
 }
 
-// Build-time reminder: the copy and the logo are drafts until Jaskar approves them.
+// Build-time reminder while a flag in src/content/APPROVAL.json is false.
 function approvalWarning() {
   return {
     name: 'deepcurrent-approval-warning',
     buildStart() {
       const open = [];
-      if (!approval.copyApproved) open.push('copy-et.md text is an UNAPPROVED draft (copyApproved: false)');
-      if (!approval.logoFinal)
-        open.push('the L5 logo set is not yet accepted by Jaskar (logoFinal: false; open: 16 px verdict)');
+      if (!approval.copyApproved) open.push('the texts (copyApproved: false)');
+      if (!approval.logoFinal) open.push('the logo (logoFinal: false)');
       if (open.length) {
         this.warn(
-          `\n\n  !! DeepCurrent APPROVAL.json: ${open.join('; ')}.\n  !! Not ready to package. Flip the flags in src/content/APPROVAL.json only after Jaskar's yes.\n`,
+          `\n\n  !! Not cleared yet: ${open.join('; ')}.\n  !! Not ready to package. Set the flags in src/content/APPROVAL.json to true once the owner has said yes.\n`,
         );
       }
     },

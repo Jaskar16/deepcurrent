@@ -1,8 +1,8 @@
 // Renders the still pictures of the dot effects from the real page code:
 //   node tools/hero-still.mjs <url of a running preview> <folder that has playwright + sharp installed> [sub|seahorse|donate] [out folder]
 // sub (default): the hero, one transparent frame (?freeze&bare = submarine + sonar, no snow) at time 0, cropped to the
-// picture's box. seahorse (M3-E): the dot seahorse of the donate block and the 404, one frame at time 0 (404 page,
-// ?freeze&bare), the canvas sized to the picture's frame. donate (M3-G6): the same for the donate block's phone picture,
+// picture's box. seahorse: the dot seahorse of the donate block and the 404, one frame at time 0 (404 page,
+// ?freeze&bare), the canvas sized to the picture's frame. donate: the same for the donate block's phone picture,
 // whose body is brighter (Home, ?freeze&bare).
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';

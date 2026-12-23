@@ -1,5 +1,5 @@
-// DeepCurrent moodul 3 (M3-D1): the hero. Thousands of dots form a submarine; scrolling turns the same dots into the
-// L5 seahorse and then into the DeepCurrent logo. Lazy chunk (three.js), loaded by main.js after load; never requested
+// The hero. Thousands of dots form a submarine; scrolling turns the same dots into the
+// seahorse and then into the DeepCurrent logo. Lazy chunk (three.js), loaded by main.js after load; never requested
 // under reduced motion or Save-Data. The still picture (.hero__still) is the same submarine from the same code.
 //
 // - Each dot carries its place in all three shapes; the vertex shader mixes them, so JavaScript only sets a few numbers
@@ -245,7 +245,7 @@ export async function startHeroDots(hero) {
   window.__hero = stats;
 
   // ---------- renderer first: without WebGL nothing else is worth doing ----------
-  // M3-E: the page's one canvas + renderer (dots-gl.js), shared with the donate block's seahorse. The hero claims it
+  // The page's one canvas + renderer (dots-gl.js), shared with the donate block's seahorse. The hero claims it
   // whenever it comes on screen; while the seahorse has it, the hero draws nothing (it is off screen then anyway).
   const owner = { release: () => owner.onRelease?.(), lost: () => owner.onLost?.() }; // set once the run code exists
   const gl = joinGl(owner, { freeze });
@@ -353,7 +353,7 @@ export async function startHeroDots(hero) {
     const x0 = Math.max(20, left);
     const vw = Math.min(left + st.width, gaugeX ? gaugeX - 28 : box.width - 20) - x0;
     const cx = x0 + vw / 2;
-    // M3-D2: the header stays on screen while the hero is pinned, so the shapes start below its logo and buttons.
+    // The header stays on screen while the hero is pinned, so the shapes start below its logo and buttons.
     // Text below the stage (phones, tablets): the shapes end above the title.
     const stacked = left < 1;
     const hb = header

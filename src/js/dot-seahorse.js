@@ -1,4 +1,4 @@
-// DeepCurrent moodul 3 (M3-E): the dot seahorse of the donate block and the 404 page. Lazy chunk, loaded by main.js
+// The dot seahorse of the donate block and the 404 page. Lazy chunk, loaded by main.js
 // when its block comes near the screen; never under reduced motion or Save-Data (the still picture stays then).
 // - The dots are the hero's seahorse (hero-shapes.js `seahorse()`), drawn on the page's one shared canvas (dots-gl.js).
 // - Donate: it breathes, turns a little and drifts in the current. 404 ("lost"): it also drifts apart in the flow field
@@ -163,7 +163,7 @@ export async function startSeahorse(host) {
     H = Math.min(box.width / SEA_FRAME.w, box.height / SEA_FRAME.h);
     u.uSea.value.set(box.width / 2, box.height / 2, H);
     u.uDot.value = H * 0.003 * Math.sqrt(24000 / N);
-    // M3-G6: only 110 px tall there, the shaded body read dark. Same dots, same palette, more opaque. The still picture is
+    // On phones the seahorse is only 110 px tall and its shaded body looks dark, so it is drawn more opaque. The still picture is
     // drawn with this value too (13-dot-seahorse-donate-phone*), so the swap to the canvas shows no jump.
     u.uBody.value = !lost && narrow.matches ? BODY_PHONE : 1;
     // a pause button over the stage (donate block, desktop): the dots near it fade out, so it never sits on them

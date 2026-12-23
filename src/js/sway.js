@@ -1,4 +1,4 @@
-// DeepCurrent moodul 3 (M3-G6): the "Meist" mascot sways as if in water. Only the picture moves; the speech bubble and its
+// The "Meist" mascot sways as if in water. Only the picture moves; the speech bubble and its
 // words stay still. It turns around its chest, so the snout keeps pointing at the bubble's tail and the tail end swings most.
 // - It runs for longer than 5 s, so it follows the site's motion switch (motion.js), and it moves only while a switch is on
 //   the page: without the dots (Save-Data, no WebGL, watchdog) the buttons are hidden, and the mascot stays still too.

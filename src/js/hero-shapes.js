@@ -1,4 +1,4 @@
-// DeepCurrent moodul 3: the three dot shapes of the hero (submarine, L5 seahorse, stacked logo).
+// The three dot shapes of the hero (submarine, seahorse, stacked logo).
 // Every shape is a list of the SAME number of dots: position (p), surface normal (n), colour + alpha (c), size (s).
 // All random numbers are seeded, so the shape is identical on every load and in the still picture.
 import seahorseSvg from '../shapes/seahorse.svg?raw';
@@ -264,7 +264,7 @@ export function submarine(count) {
 
 // ---------- Shapes from the logo files ----------
 // The stacked logo is a straight copy of brand/logo/deepcurrent-big-stacked-on-dark.svg; its own viewBox
-// (0 0 898.22 641.5 since the B0 fix) holds the whole "p", so the box is read from the file.
+// (0 0 898.22 641.5) holds the whole "p" of the name, so the box is read from the file.
 const LOGO_BOX = logoSvg
   .match(/viewBox="([^"]+)"/)[1]
   .trim()
@@ -323,7 +323,7 @@ function fill({ w, h, d }, n, y0, y1, edgeShare, R, test, put) {
   } // never happens with the real files; keeps the counts equal
 }
 
-// Seahorse: height 1, centred. The flat L5 outline is inflated by its distance to the edge, so it has volume.
+// Seahorse: height 1, centred. The flat outline is inflated by its distance to the edge, so it has volume.
 export async function seahorse(count) {
   const R = random(5);
   const img = await raster(seahorseSvg, SEA_BOX, 230);
@@ -375,9 +375,8 @@ export async function seahorse(count) {
       const g = Math.hypot(gx, gy) || 1;
       const side = R() < 0.72 ? 1 : -1; // most dots on the near side
       const z = side * 0.085 * Math.sqrt(Math.max(0, 1 - (1 - bulge) ** 2));
-      const col = edge ? SEA.edge : R() < 0.24 ? SEA.accent : SEA.body; // same R() calls as before, so the dots stay in place
-      // Turquoise is darker than the mist-100 these dots had before C1 (body alpha 0.62, sizes 1.05 / 0.95), so the body dots are
-      // more opaque and all dots slightly larger. Keep the body alpha under 0.95: above it the shaders treat a dot as outline.
+      const col = edge ? SEA.edge : R() < 0.24 ? SEA.accent : SEA.body;
+      // The still pictures show the same dots: a change here, or in the number of R() calls, needs new stills. Keep the body alpha under 0.95: above it the shaders treat a dot as outline.
       o.add(
         (x - w / 2) / h + (R() - 0.5) * 0.002,
         (h / 2 - y) / h + (R() - 0.5) * 0.002,

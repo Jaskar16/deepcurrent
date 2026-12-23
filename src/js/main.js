@@ -1,4 +1,4 @@
-// DeepCurrent moodul 3: small progressive enhancements. Every feature works without this file:
+// Small progressive enhancements. Every feature works without this file:
 // the menu links stay visible, the slider is a swipeable scroll-snap list, the gauge is a static scale.
 import { ZONES, depthPercent, formatDepth, zoneIndex } from './depth.js';
 import { initFilters } from './filters.js';
@@ -109,7 +109,7 @@ function initSlider() {
 }
 
 // ---------- Depth gauge ----------
-// M3-G3: one sonar ring from the marker when a new zone is reached. It stays where it was sent out, like a real ping.
+// One sonar ring from the marker when a new zone is reached. It stays where it was sent out, like a real ping.
 // A new ring replaces the running one, so there is never more than one; at least RING_GAP ms apart (a pulse, not a
 // flash: at most 2.5 a second), a fling through several zones ends with one ring at the last. None under reduced motion.
 const RING_GAP = 400;
@@ -207,7 +207,7 @@ function initGauge() {
   render();
 }
 
-// ---------- Hero: the dot submarine (M3-D1) ----------
+// ---------- Hero: the dot submarine ----------
 // three.js is a lazy chunk, off the loading path: it starts HERO_DELAY ms after load, or at once with the first
 // scroll, pointer or touch. Nothing is requested under reduced motion or Save-Data: the still picture is the hero then
 // (the head script made the same choice for the hero's height before first paint).
@@ -239,7 +239,7 @@ function initHero() {
   else addEventListener('load', loaded, { once: true });
 }
 
-// ---------- Dot seahorse: donate block and 404 (M3-E) ----------
+// ---------- Dot seahorse: donate block and 404 ----------
 // Same rules as the hero: never under reduced motion or Save-Data (the still picture stays), and nothing is requested
 // before the page has loaded and gone idle. Then the chunk loads when the block comes within half a screen; on Home it
 // shares the three.js chunk the hero already loaded.
@@ -277,7 +277,7 @@ function initDots() {
   else addEventListener('load', loaded, { once: true });
 }
 
-// M3-D2: the header is fixed while the hero is pinned (CSS, .hero-scroll + the pin query). At the hero's end it is
+// The header is fixed while the hero is pinned (CSS, .hero-scroll + the pin query). At the hero's end it is
 // released: absolute at the place where it is at that moment, so it scrolls away with the hero. No per-frame work:
 // one IntersectionObserver whose top edge is the header's bottom.
 function initHeader() {
@@ -286,7 +286,7 @@ function initHeader() {
   const pin = hero?.querySelector('.hero__pin');
   if (!header || !pin || !document.documentElement.classList.contains('hero-scroll')) return;
   let io;
-  // M3-F: the header's dark bar (--cover, CSS) is fully on from the scroll position where the pinned block starts to move
+  // The header's dark bar (--cover, CSS) is fully on from the scroll position where the pinned block starts to move
   // up under the fixed header (from then on the logo dots, the title and the buttons pass under it), with 24 px to spare
   // for scrolling that runs ahead of the page's script, after a 48 px ramp. That position is read from the layout on load
   // and resize only; on scroll only scrollY is read. Unpinned heroes never slide under the header: from = Infinity.

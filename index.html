@@ -29,7 +29,7 @@
   <main id="sisu" tabindex="-1">
     <section class="hero" aria-labelledby="hero-title" data-depth-from="0" data-depth-to="0">
       <div class="hero__pin">
-        {{!-- M3-D1: the still picture = one frame of src/js/hero-dots.js (tools/hero-still.mjs); the canvas takes over in the same pose --}}
+        {{!-- The still picture = one frame of src/js/hero-dots.js (tools/hero-still.mjs); the canvas takes over in the same pose --}}
         <picture class="hero__still">
           <source media="(max-width: 47.99em)" type="image/avif" srcset="/images/12-hero-sub-phone-480.avif 480w, /images/12-hero-sub-phone-960.avif 960w" sizes="116vw" width="960" height="570">
           <source media="(max-width: 47.99em)" type="image/webp" srcset="/images/12-hero-sub-phone-480.webp 480w, /images/12-hero-sub-phone-960.webp 960w" sizes="116vw" width="960" height="570">
@@ -51,7 +51,7 @@
       </div>
     </section>
 
-    {{!-- M3-D1: the station photo, moved out of the hero. No depth of its own: the gauge stays at 0 m until "Meist" --}}
+    {{!-- The station photo. No depth of its own: the gauge stays at 0 m until "Meist" --}}
     <picture class="station-band">
       <source type="image/avif" srcset="/images/01-hero-station-16x9-800.avif 800w, /images/01-hero-station-16x9-1200.avif 1200w, /images/01-hero-station-16x9-1577.avif 1577w" sizes="(min-width: 48em) 100vw, 143vw">
       <img src="/images/01-hero-station-16x9-1200.webp" srcset="/images/01-hero-station-16x9-800.webp 800w, /images/01-hero-station-16x9-1200.webp 1200w, /images/01-hero-station-16x9-1577.webp 1577w" sizes="(min-width: 48em) 100vw, 143vw" width="1577" height="887" alt="{{alt '01-hero-station'}}" loading="lazy" decoding="async">
@@ -59,7 +59,7 @@
 
     <section class="zone zone--sun mission" aria-labelledby="missioon-title" data-depth-from="0" data-depth-to="200">
       <div class="wrap mission__grid">
-        {{!-- M3-C2: the mascot large beside the mission text, its quote (copy-et.md) as a speech bubble pointing at it --}}
+        {{!-- The mascot beside the mission text, its quote as a speech bubble pointing at it --}}
         <figure class="mascot mascot--hello">
           <picture class="mascot__img">
             <source type="image/avif" srcset="/images/06-mascot-seahorse-240.avif 240w, /images/06-mascot-seahorse-480.avif 480w" sizes="(min-width: 75em) 12rem, (min-width: 48em) 9rem, 6.5rem">
@@ -162,7 +162,7 @@
         <p class="donate__text">25 euroga saab ühe süvamere isendi pildistada ja kirjeldada.</p>
         <a class="btn btn--coral" href="/registreerimine/#annetus">Anneta</a>
         {{> motion-button }}
-        {{!-- M3-E: the dot seahorse fills the right side (phones: the heading row, as the mascot did); pushed by the pointer --}}
+        {{!-- The dot seahorse fills the right side (phones: the heading row); the pointer pushes its dots --}}
         <div class="donate__mascot" data-dots="donate">
           {{> dot-seahorse still="13-dot-seahorse-donate-phone" phone="5.5rem" wide="(min-width: 64em) 20rem, 7rem" }}
         </div>
