@@ -34,8 +34,12 @@ async function tabTo(page, selector, seen, max = 60) {
 test('Q9 keyboard only from Home to a sent registration', async ({ page, browserName }) => {
   test.skip(browserName === 'webkit', "Playwright's WebKit does not Tab to links");
   test.setTimeout(150_000);
-  const problems = watch(page);
   const seen = [];
+  const problems = watch(page);
+  page.on('pageerror', () =>
+    test.info().annotations.push({ type: 'error-at', description: `${page.url()} after ${seen.length} stops` }),
+  );
+
   await page.goto('/');
   await tabTo(page, '.hero__actions a[href="/ekspeditsioonid/"]', seen);
   await page.keyboard.press('Enter');
@@ -69,5 +73,9 @@ test('Q9 keyboard only from Home to a sent registration', async ({ page, browser
   const bad = seen.filter((s) => !s.name.startsWith('BODY') && (!s.ring || !s.onScreen || s.covered));
   test.info().annotations.push({ type: 'stops', description: String(seen.length) });
   expect(bad).toEqual([]);
-  expect(problems).toEqual([]);
+  const where = test
+    .info()
+    .annotations.filter((a) => a.type === 'error-at')
+    .map((a) => a.description);
+  expect(problems, where.join(', ')).toEqual([]);
 });
