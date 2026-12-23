@@ -11,6 +11,18 @@ for (const url of PAGES) {
     await expect(page.locator('h1')).toBeVisible();
     await slowScroll(page, { back: false });
     await page.waitForLoadState('networkidle');
+    // pictures further along a sideways track load only when they are brought into view
+    for (const img of await page.locator('img[loading="lazy"]').all()) {
+      if (await img.evaluate((i) => i.complete || !i.getClientRects().length)) continue;
+      await img.evaluate((i) => {
+        i.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+        return new Promise((done) => {
+          if (i.complete) done();
+          i.onload = i.onerror = done;
+          setTimeout(done, 5000);
+        });
+      });
+    }
     const images = await page.evaluate(() =>
       [...document.images]
         .filter((i) => i.getClientRects().length)

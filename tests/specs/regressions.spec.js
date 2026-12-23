@@ -1,4 +1,4 @@
-// Regression tests for faults found in review and testing (X1-X9).
+// Regression tests for faults found in review and testing (X1-X9, X11).
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -128,9 +128,11 @@ test('X5 stopped effects remove their page listeners', async ({ page }) => {
   expect(after.length, `listeners left: ${after.join(', ')}`).toBeLessThanOrEqual(before);
 });
 
-test('X6 the focus ring has at least 3:1 contrast with its surroundings', async ({ page }) => {
+test('X6 the focus ring has at least 3:1 contrast with its surroundings', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'focus set by a script draws no ring on buttons in this engine');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const low = new Map();
+  let total = 0;
   for (const url of PAGES) {
     await page.goto(url);
     await page.keyboard.press('Tab');
@@ -162,6 +164,7 @@ test('X6 the focus ring has at least 3:1 contrast with its surroundings', async 
         return null;
       };
       const out = [];
+      let measured = 0;
       for (const el of document.querySelectorAll('a[href], button, input, select, textarea, [tabindex="0"]')) {
         el.focus({ focusVisible: true });
         if (document.activeElement !== el || !el.matches(':focus-visible')) continue;
@@ -172,15 +175,19 @@ test('X6 the focus ring has at least 3:1 contrast with its surroundings', async 
         if (!bg) continue;
         const [a, b] = [lum(rgba(s.outlineColor)), lum(bg)].sort((x, y) => y - x);
         const ratio = (a + 0.05) / (b + 0.05);
+        measured++;
         if (ratio < 3) {
           const name = (el.textContent || el.getAttribute('aria-label') || el.name || el.tagName).trim().slice(0, 40);
           out.push({ name, ratio: Math.round(ratio * 100) / 100, ring: s.outlineColor, behind: bg.slice(0, 3) });
         }
       }
-      return out;
+      return { out, measured };
     });
-    for (const f of found) low.set(`${url} "${f.name}"`, `${f.ratio} (ring ${f.ring} on ${f.behind})`);
+    total += found.measured;
+    for (const f of found.out) low.set(`${url} "${f.name}"`, `${f.ratio} (ring ${f.ring} on ${f.behind})`);
   }
+  // an engine that draws no ring for focus set by a script has measured nothing: not a pass
+  test.skip(total === 0, 'no focus ring can be measured in this engine');
   expect([...low]).toEqual([]);
 });
 
@@ -237,4 +244,18 @@ test('X9 the carousel announces only the picture it goes to', async ({ page }) =
   await page.locator('[data-carousel-thumb="2"]').click();
   await page.waitForTimeout(1500);
   expect(await page.evaluate(() => window.__said)).toEqual(['Pilt 3 / 3']);
+});
+
+test('X11 one press on "Anneta" sends the form right after typing an own amount', async ({ page }) => {
+  await page.goto('/registreerimine/');
+  const form = page.locator('#annetusvorm');
+  await page.locator('label:has(input[value="uhekordne"])').click();
+  await form.locator('#a-email').fill('mari@example.com');
+  await form.locator('#a-nousolek').check();
+  await page.locator('label:has(input[value="muu"])').click();
+  await form.locator('#a-muu').fill('40');
+  const button = form.locator('[type="submit"]');
+  if (test.info().project.use.hasTouch) await button.tap();
+  else await button.click();
+  await expect(page.locator('#annetus [data-form-success]')).toBeVisible();
 });
