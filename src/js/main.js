@@ -3,6 +3,7 @@
 import { ZONES, depthPercent, formatDepth, zoneIndex } from './depth.js';
 import { initFilters } from './filters.js';
 import { initCarousel } from './carousel.js';
+import { onScrollStop } from './scroll-stop.js';
 import { initForms } from './forms.js';
 import { restoreMotion } from './motion.js';
 import { initSink } from './sink.js';
@@ -52,16 +53,24 @@ function initSlider() {
   section.querySelector('.slider-dots').hidden = false;
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  let current = 0;
-
-  const goTo = (i) => {
-    const index = Math.max(0, Math.min(slides.length - 1, i));
-    const padding = parseFloat(getComputedStyle(track).scrollPaddingInlineStart) || 0;
-    track.scrollTo({ left: slides[index].offsetLeft - padding, behavior: reduce.matches ? 'auto' : 'smooth' });
+  // Where the track can really stop. On a computer several slides are in view, so the last ones share the track's end.
+  const place = (s) => s.offsetLeft - slides[0].offsetLeft;
+  const stops = () => slides.map((s) => Math.min(place(s), track.scrollWidth - track.clientWidth));
+  let aim = null; // where a running scroll is going, so quick presses add up
+  onScrollStop(track, () => {
+    aim = null;
+  });
+  const go = (left) => {
+    aim = left;
+    track.scrollTo({ left, behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const step = (dir) => {
+    const x = aim ?? track.scrollLeft;
+    const ahead = stops().filter((s) => (s - x) * dir > 2);
+    if (ahead.length) go(dir > 0 ? Math.min(...ahead) : Math.max(...ahead));
   };
 
   const update = (index) => {
-    current = index;
     dots.forEach((d, i) => d.setAttribute('aria-current', String(i === index)));
     prev.disabled = index === 0;
     // the last slide may never reach the start edge: stop "next" when the track is at its end
@@ -72,11 +81,10 @@ function initSlider() {
   let ticking = false;
   const measure = () => {
     ticking = false;
-    const padding = parseFloat(getComputedStyle(track).scrollPaddingInlineStart) || 0;
-    const x = track.scrollLeft + padding;
+    const x = track.scrollLeft;
     let best = 0;
     slides.forEach((s, i) => {
-      if (Math.abs(s.offsetLeft - x) < Math.abs(slides[best].offsetLeft - x)) best = i;
+      if (Math.abs(place(s) - x) < Math.abs(place(slides[best]) - x)) best = i;
     });
     if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 2) best = Math.max(best, slides.length - 1);
     update(best);
@@ -92,17 +100,17 @@ function initSlider() {
     { passive: true },
   );
 
-  prev.addEventListener('click', () => goTo(current - 1));
-  next.addEventListener('click', () => goTo(current + 1));
-  dots.forEach((d, i) => d.addEventListener('click', () => goTo(i)));
+  prev.addEventListener('click', () => step(-1));
+  next.addEventListener('click', () => step(1));
+  dots.forEach((d, i) => d.addEventListener('click', () => go(stops()[i])));
   track.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight') {
       e.preventDefault();
-      goTo(current + 1);
+      step(1);
     }
     if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      goTo(current - 1);
+      step(-1);
     }
   });
   measure();
