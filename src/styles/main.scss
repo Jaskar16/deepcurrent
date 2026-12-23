@@ -1413,6 +1413,8 @@ select {
 .exp-list[hidden] { display: none; }
 .exp-row { border-top: 1px solid rgb(10 34 54 / 0.18); &:last-child { border-bottom: 1px solid rgb(10 34 54 / 0.18); } }
 .exp-row[hidden] { display: none; }
+// Rows on their way to a new place (src/js/glide.js, M3-G5): never drawn outside the list, and one passes behind the other.
+.exp-list.is-gliding { overflow-y: clip; .exp-row { background: var(--zone-sun); } }
 .exp-row__inner {
   display: grid;
   gap: var(--space-m);

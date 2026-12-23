@@ -2,6 +2,7 @@
 // State lives in the URL query (?kategooria=&asukoht=&sugavus=&kestus=&jarjesta=), so a filtered
 // list can be shared, reloaded and stepped through with Back/Forward (pushState + popstate).
 
+import { glide, stopGlide } from './glide.js';
 import { settleSinks } from './sink.js';
 
 const KEYS = ['kategooria', 'asukoht', 'sugavus', 'kestus', 'jarjesta'];
@@ -86,7 +87,7 @@ export function initFilters() {
   const commit = () => {
     const s = read();
     settleSinks(list);
-    apply(s);
+    glide(list, () => apply(s));
     const url = toQuery(s);
     if (url !== location.pathname + location.search) history.pushState(s, '', url);
   };
@@ -126,6 +127,7 @@ export function initFilters() {
     const s = fromUrl();
     write(s);
     settleSinks(list);
+    stopGlide(list); // Back/Forward: at once, the browser moves the scroll position itself
     apply(read());
   });
 
