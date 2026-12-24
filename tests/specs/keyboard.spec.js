@@ -54,6 +54,9 @@ test('keyboard only from Home to a sent registration', async ({ page, browserNam
   await tabTo(page, '.exp-row__title a', seen);
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/ekspeditsioonid\/[a-z-]+\/$/);
+  // Known limit (module 4 README): a key pressed in the instant the new page appears makes Chrome cancel the photo
+  // transition and log "Transition was aborted". The page itself opens as usual, so this reader waits a moment first.
+  await page.waitForTimeout(1200);
   await tabTo(page, '.facts-panel__actions .btn--primary', seen);
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/registreerimine\/\?ekspeditsioon=/);
