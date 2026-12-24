@@ -1,17 +1,20 @@
 // Lighthouse for every page type, mobile and desktop, median of 3 (Home mobile: median of 5).
 // node tools/lighthouse.mjs            -> results/lighthouse/
 // node tools/lighthouse.mjs --final    -> also writes the median run per page to ../lighthouse/final/
+// node lib/run-m4.mjs lighthouse.mjs  -> module 4 in production mode, results/lighthouse-m4/ (M4_GZIP=0: no compression)
 import { execSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync, copyFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
-import { BASE_URL, OWN_SERVER, SITE_DIR } from '../lib/env.mjs';
+import { BASE_URL, M4_DIR, OWN_SERVER, PORT, SITE_DIR, TARGET } from '../lib/env.mjs';
 import { serve } from '../lib/server.mjs';
+import { startM4 } from '../lib/m4.mjs';
 import { expeditions } from '../lib/site.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const out = path.join(root, 'results', 'lighthouse');
+const M4 = TARGET === 'm4';
+const out = path.join(root, 'results', M4 ? 'lighthouse-m4' : 'lighthouse');
 mkdirSync(out, { recursive: true });
 
 const pages = {
@@ -20,12 +23,14 @@ const pages = {
   detail: `/ekspeditsioonid/${expeditions[0].slug}/`,
   contact: '/kontakt/',
   register: '/registreerimine/',
-  notfound: '/404.html',
+  // module 4 answers an unknown address with status 404, which Lighthouse does not score
+  ...(M4 ? { login: '/admin/login' } : { notfound: '/404.html' }),
 };
 const KEYS = ['performance', 'accessibility', 'best-practices', 'seo'];
 const only = process.env.ONLY?.split(',');
 
-const server = OWN_SERVER ? await serve() : null;
+const compress = process.env.M4_GZIP !== '0';
+const server = !OWN_SERVER ? null : M4 ? await startM4({ port: PORT, compress }) : await serve();
 const median = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
 const cli = path.join(root, 'node_modules', 'lighthouse', 'cli', 'index.js');
 
@@ -44,7 +49,14 @@ for (const [name, url] of Object.entries(pages)) {
     const results = [];
     for (let i = 1; i <= times; i++) {
       const base = path.join(out, `${key}-${i}`);
-      const args = [cli, BASE_URL + url, '--quiet', '--chrome-flags=--headless=new', '--output=json', '--output=html'];
+      const args = [
+        cli,
+        BASE_URL + url,
+        '--quiet',
+        `--chrome-flags=--headless=new${M4 ? ' --ignore-certificate-errors' : ''}`,
+        '--output=json',
+        '--output=html',
+      ];
       if (device === 'desktop') args.push('--preset=desktop');
       args.push(`--output-path=${base}`);
       try {
@@ -87,9 +99,12 @@ for (const [name, url] of Object.entries(pages)) {
     ).base;
   }
 }
-server?.close();
+if (M4) await server?.stop();
+else server?.close();
 
-const commit = execSync('git rev-parse --short HEAD', { cwd: SITE_DIR }).toString().trim();
+const commit = execSync('git rev-parse --short HEAD', { cwd: M4 ? M4_DIR : SITE_DIR })
+  .toString()
+  .trim();
 const summary = [
   '# Lighthouse',
   '',
@@ -107,13 +122,15 @@ writeFileSync(path.join(out, 'SUMMARY.md'), summary);
 const failed = rows.flatMap((r) =>
   r.scores
     .map((s, k) => {
-      if (r.key.startsWith('notfound') && KEYS[k] === 'seo') return null;
+      // both say noindex on purpose
+      if (/^(notfound|login)/.test(r.key) && KEYS[k] === 'seo') return null;
       const min = r.key === 'home-mobile' && k === 0 ? 92 : 90;
       return s < min ? `${r.key} ${KEYS[k]} ${s} < ${min}` : null;
     })
     .filter(Boolean),
 );
-if (process.argv.includes('--final')) {
+// the hand-in set is module 3's
+if (process.argv.includes('--final') && !M4) {
   const final = path.join(SITE_DIR, 'lighthouse', 'final');
   mkdirSync(final, { recursive: true });
   for (const r of rows.filter((x) => !x.key.startsWith('notfound'))) {

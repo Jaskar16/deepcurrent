@@ -17,9 +17,16 @@ test('a dark colour scheme changes nothing', async ({ page }) => {
       await frames(page, 4);
       return page.screenshot({ animations: 'disabled' });
     };
-    const light = await shot('light');
-    const dark = await shot('dark');
-    if (!light.equals(dark) && !(await shot('light')).equals(dark)) changed.push(url);
+    // Two pictures of one page are not always identical (edge smoothing on round buttons), so a few pairs are taken.
+    // A real change in the dark scheme would leave no dark picture equal to any light one.
+    const lights = [await shot('light')];
+    let same = false;
+    for (let i = 0; i < 4 && !same; i++) {
+      const dark = await shot('dark');
+      same = lights.some((light) => light.equals(dark));
+      if (!same) lights.push(await shot('light'));
+    }
+    if (!same) changed.push(url);
     await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute('content', 'light only');
   }
   expect(changed).toEqual([]);

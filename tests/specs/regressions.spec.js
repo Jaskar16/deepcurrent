@@ -50,6 +50,26 @@ test('slider: "previous" works at once after stepping to the end', async ({ page
   }
 });
 
+test('back on Home the slider starts at the first slide with the right buttons', async ({ page }) => {
+  test.skip(page.viewportSize().width < 1024, 'several slides are in view from 1024 px');
+  await page.setViewportSize({ width: 1920, height: 900 });
+  const next = page.locator('[data-slider-next]');
+  await page.goto('/');
+  await page.locator('[data-slider-track]').scrollIntoViewIfNeeded();
+  for (let i = 0; i < 6 && (await next.isEnabled()); i++) {
+    await next.click();
+    await page.waitForTimeout(900);
+  }
+  await expect(next).toBeDisabled();
+  await page.locator('.site-header .logo').click();
+  await page.waitForLoadState('load');
+  await page.locator('[data-slider-track]').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(900);
+  expect(await page.locator('[data-slider-track]').evaluate((t) => t.scrollLeft)).toBe(0);
+  await expect(page.locator('[data-slider-prev]'), '"previous" at the first slide').toBeDisabled();
+  await expect(next, '"next" at the first slide').toBeEnabled();
+});
+
 test('a late hero script does not take the canvas from the donate seahorse', async ({ page }) => {
   const hero = await hold(page, /\/assets\/hero-dots-[^/]*\.js$/);
   await page.goto('/');

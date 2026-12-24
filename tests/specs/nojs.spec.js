@@ -1,7 +1,7 @@
 // Every page works with JavaScript off, and when the main script does not load.
 import { test, expect } from '@playwright/test';
 import { TARGET } from '../lib/env.mjs';
-import { PAGES, LIST_ROWS } from '../lib/site.mjs';
+import { PAGES, DETAIL_PATHS, LIST_ROWS } from '../lib/site.mjs';
 
 async function usable(page, url) {
   await expect(page.locator('h1')).toBeVisible();
@@ -15,14 +15,14 @@ async function usable(page, url) {
   const toggle = page.locator('.menu-toggle');
   if (!(await link.isVisible()) && (await toggle.isVisible())) await toggle.click();
   await expect(link, `${url}: menu links`).toBeVisible();
+  // the second page holds the two that are left, a search shows what it finds
   if (url === '/ekspeditsioonid/') await expect(page.locator('.exp-row:visible')).toHaveCount(LIST_ROWS);
   if (url === '/') {
     await expect(page.locator('.hero__title')).toBeVisible();
     await expect(page.locator('.hero__actions a').first()).toBeVisible();
     await expect(page.locator('.slide:visible')).toHaveCount(await page.locator('.slide').count());
   }
-  if (url.startsWith('/ekspeditsioonid/') && url !== '/ekspeditsioonid/')
-    await expect(page.locator('.carousel img').first()).toBeVisible();
+  if (DETAIL_PATHS.includes(url)) await expect(page.locator('.carousel img').first()).toBeVisible();
 }
 
 test.describe('JavaScript off', () => {
