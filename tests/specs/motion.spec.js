@@ -90,6 +90,18 @@ test('reduced motion on the form pages: no price roll, no ring', async ({ page }
   expect(await still(), 'after the registration was sent').toEqual(nothing);
   expect(await page.evaluate(() => window.__added)).toEqual([]);
 
+  await page.goto('/registreerimine/');
+  await record();
+  await page.locator('#annetusvorm label:has([name="summa"][value="60"])').click();
+  await page.locator('#annetusvorm label:has([name="sagedus"][value="uhekordne"])').click();
+  await page.locator('#a-email').fill('mari@example.com');
+  await page.locator('#a-nousolek').check();
+  await page.locator('#annetusvorm [type="submit"]').click();
+  await expect(page.locator('#annetusvorm').locator('xpath=..').locator('[data-form-success]')).toBeVisible();
+  await page.waitForTimeout(500);
+  expect(await still(), 'after the donation was sent').toEqual(nothing);
+  expect(await page.evaluate(() => window.__added)).toEqual([]);
+
   await page.goto('/kontakt/');
   await record();
   await page.locator('#k-nimi').fill('Mari Maasikas');

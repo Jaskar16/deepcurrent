@@ -11,7 +11,7 @@ npm run test:qa
 
 Needs the Playwright browsers once: `npx playwright install` in `tests/`. The site is served on port 4330 (`PORT` changes it, `WORKERS` the number of parallel workers).
 
-Covered, in Chromium, WebKit and Firefox at phone, tablet and desktop sizes: every page loads cleanly and does not shift, first screen on small phones, links, menu, filters, slider, picture gallery (also with a real finger swipe in Chromium), forms, keyboard, reduced motion, dark colour scheme, no JavaScript and a missing or slow script, axe, HTML check, and regression tests for faults found earlier.
+Covered, in Chromium and WebKit at phone, tablet and desktop sizes and in Firefox at the desktop size (layout shift in Chromium only, because the other two don't report it): every page loads cleanly and does not shift, first screen on small phones, links, menu, filters, slider, picture gallery (also with a real finger swipe in Chromium), forms, keyboard, reduced motion, dark colour scheme, no JavaScript and a missing or slow script, axe, HTML check, and regression tests for faults found earlier.
 
 | Command in `tests/`  | What it measures                                                                         |
 | -------------------- | ---------------------------------------------------------------------------------------- |
