@@ -169,3 +169,16 @@ for (const [width, height, touch] of [
     });
   });
 }
+
+test('the logo in the admin header is not squeezed on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await logIn(page);
+  await expect(page).toHaveURL(/\/admin$/);
+  const logo = page.locator('.admin-logo img');
+  await expect.poll(() => logo.evaluate((i) => i.complete && i.naturalWidth)).toBeGreaterThan(0);
+  const stretch = await logo.evaluate((i) => {
+    const box = i.getBoundingClientRect();
+    return box.width / box.height / (Number(i.getAttribute('width')) / Number(i.getAttribute('height')));
+  });
+  expect(stretch, 'shown width to height, against the file (1 = as drawn)').toBeGreaterThan(0.95);
+});
