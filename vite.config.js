@@ -74,13 +74,14 @@ const DAY_BANDS = [
 ];
 const seatsText = (n) => (n === 0 ? 'Kohad on täis' : n === 1 ? '1 vaba koht' : `${n} vaba kohta`);
 
-// "2 300 meetri" never splits across lines: the space inside a number becomes a no-break space
-const keepNumbers = (t) => t.replace(/(\d) (\d{3})(?!\d)/g, `$1${NBSP}$2`);
+// "2 300 meetri" and "480 km" never split across lines: the space inside a number and before "km" becomes a no-break space
+const keepNumbers = (t) => t.replace(/(\d) (\d{3})(?!\d)/g, `$1${NBSP}$2`).replace(/(\d) km\b/g, `$1${NBSP}km`);
 
 const withView = (e) => {
   const z = zoneOf(e.sugavus_m);
   return {
     ...e,
+    asukoht: keepNumbers(e.asukoht),
     luhikirjeldus: keepNumbers(e.luhikirjeldus),
     kirjeldus: keepNumbers(e.kirjeldus),
     depthText: num(e.sugavus_m),
