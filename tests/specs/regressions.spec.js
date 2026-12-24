@@ -1,4 +1,4 @@
-// Regression tests for faults found in review and testing (X1-X9, X11).
+// Regression tests for faults found in review and testing.
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -21,16 +21,16 @@ async function hold(page, pattern) {
 const atDonate = (page) =>
   page.locator('.donate').evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
 
-test('X1 the README is right about what a form sends without JavaScript', async ({ page }) => {
+test('the README says what a form sends without JavaScript', async () => {
   test.skip(TARGET !== 'm3', 'module 3 only');
   const readme = readFileSync(path.join(SITE_DIR, 'README.md'), 'utf8');
-  const sentence = readme.split(/(?<=\.)\s+/).find((s) => /nothing is sent/i.test(s));
-  // the form posts to its own page when JavaScript is off, so an unconditional "nothing is sent" is wrong
-  if (sentence) expect(readme.slice(0, 900)).toMatch(/JavaScript (off|is off|disabled)|without JavaScript/i);
-  await page.goto('/kontakt/');
+  // the form posts to its own page when JavaScript is off: the README has to say so
+  const sentence = readme.split(/(?<=\.)\s+/).find((s) => /without JavaScript/i.test(s) && /\bform\b/i.test(s));
+  expect(sentence, 'a sentence about forms without JavaScript').toBeDefined();
+  expect(sentence).toMatch(/\bsends\b.*\bform\b/i);
 });
 
-test('X2 slider: "previous" works at once after stepping to the end', async ({ page }) => {
+test('slider: "previous" works at once after stepping to the end', async ({ page }) => {
   test.skip(page.viewportSize().width < 1024, 'several slides are in view from 1024 px');
   for (const width of [1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
@@ -50,7 +50,7 @@ test('X2 slider: "previous" works at once after stepping to the end', async ({ p
   }
 });
 
-test('X3 a late hero script does not take the canvas from the donate seahorse', async ({ page }) => {
+test('a late hero script does not take the canvas from the donate seahorse', async ({ page }) => {
   const hero = await hold(page, /\/assets\/hero-dots-[^/]*\.js$/);
   await page.goto('/');
   await atDonate(page);
@@ -65,11 +65,19 @@ test('X3 a late hero script does not take the canvas from the donate seahorse', 
     const still = stage.querySelector('.dots__still');
     return { canvas: !!stage.querySelector('canvas'), still: getComputedStyle(still).visibility === 'visible' };
   });
-  await page.screenshot({ path: test.info().outputPath('x3-donate.png') });
+  await page.screenshot({ path: test.info().outputPath('late-hero-donate.png') });
   expect(seen.canvas || seen.still, 'the seahorse is still on the page').toBe(true);
+  // back at the top the hero takes the canvas and draws
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await expect(page.locator('.hero canvas.is-on')).toHaveCount(1);
+  const start = await page.evaluate(() => window.__hero.frames);
+  await expect.poll(() => page.evaluate(() => window.__hero.frames)).toBeGreaterThan(start + 20);
+  // and the seahorse gets it back on the way down
+  await atDonate(page);
+  await expect(page.locator('.donate .dots__canvas')).toHaveCount(1);
 });
 
-test('X4 reduced motion switched on while the hero loads stops it', async ({ page }) => {
+test('reduced motion switched on while the hero loads stops it', async ({ page }) => {
   const hero = await hold(page, /\/assets\/hero-dots-[^/]*\.js$/);
   await page.goto('/');
   await expect.poll(hero.asked, { timeout: 10_000 }).toBe(true);
@@ -82,7 +90,7 @@ test('X4 reduced motion switched on while the hero loads stops it', async ({ pag
   expect(moved, 'frames drawn under reduced motion').toBeLessThanOrEqual(1);
 });
 
-test('X4 reduced motion switched on before the seahorse is reached keeps it still', async ({ page }) => {
+test('reduced motion switched on before the seahorse is reached keeps it still', async ({ page }) => {
   await page.goto('/');
   await page.waitForLoadState('load');
   await page.waitForTimeout(2500);
@@ -95,7 +103,7 @@ test('X4 reduced motion switched on before the seahorse is reached keeps it stil
   expect(moved, 'frames drawn under reduced motion').toBeLessThanOrEqual(1);
 });
 
-test('X5 stopped effects remove their page listeners', async ({ page }) => {
+test('stopped effects remove their page listeners', async ({ page }) => {
   await page.addInitScript(() => {
     window.__live = [];
     const add = EventTarget.prototype.addEventListener;
@@ -128,7 +136,7 @@ test('X5 stopped effects remove their page listeners', async ({ page }) => {
   expect(after.length, `listeners left: ${after.join(', ')}`).toBeLessThanOrEqual(before);
 });
 
-test('X6 the focus ring has at least 3:1 contrast with its surroundings', async ({ page, browserName }) => {
+test('the focus ring has at least 3:1 contrast with its surroundings', async ({ page, browserName }) => {
   test.skip(browserName === 'webkit', 'focus set by a script draws no ring on buttons in this engine');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const low = new Map();
@@ -191,16 +199,16 @@ test('X6 the focus ring has at least 3:1 contrast with its surroundings', async 
   expect([...low]).toEqual([]);
 });
 
-test('X7 the error summary never links to a hidden field', async ({ page }) => {
+test('the error summary never links to a hidden field', async ({ page }) => {
   await page.goto('/registreerimine/');
   const form = page.locator('#annetusvorm');
   await page.locator('label:has(input[value="muu"])').click();
   await form.locator('#a-muu').fill('abc');
   await page.locator('label:has(input[value="uhekordne"])').click();
-  await form.locator('#a-email').fill('mari@example.com');
   await form.locator('#a-nousolek').check();
+  // the e-mail stays empty (the name is optional on this form), so there are two errors
   await form.locator('[type="submit"]').click();
-  await expect(form.locator('[data-form-summary] li a')).toHaveCount(1);
+  await expect(form.locator('[data-form-summary] li a')).toHaveCount(2);
   await page.locator('label:has(input[name="summa"][value="60"])').click();
   await expect(form.locator('#a-muu')).toBeHidden();
   const hiddenTargets = await form
@@ -213,9 +221,33 @@ test('X7 the error summary never links to a hidden field', async ({ page }) => {
             .map((a) => a.textContent),
     );
   expect(hiddenTargets).toEqual([]);
+  // only the hidden field's line goes, the other error stays listed
+  await expect(form.locator('[data-form-summary]')).toBeVisible();
+  await expect(form.locator('[data-form-summary] li a')).toHaveCount(1);
+  await expect(form.locator('[data-form-summary] li a')).toHaveAttribute('href', '#a-email');
+  await expect(form.locator('[data-summary-title]')).toContainText('1 ');
 });
 
-test('X8 a second click while the sound loads cancels it', async ({ page }) => {
+test('a second click while the sound loads cancels it', async ({ page }) => {
+  // listens to what really goes to the speakers: an analyser beside every connection to the output
+  await page.addInitScript(() => {
+    if (!window.AudioNode) return;
+    const connect = AudioNode.prototype.connect;
+    AudioNode.prototype.connect = function (target, ...rest) {
+      if (target instanceof AudioDestinationNode) {
+        window.__out = this.context.createAnalyser();
+        window.__context = this.context;
+        connect.call(this, window.__out);
+      }
+      return connect.call(this, target, ...rest);
+    };
+    window.__level = () => {
+      if (!window.__out) return 0;
+      const data = new Float32Array(window.__out.fftSize);
+      window.__out.getFloatTimeDomainData(data);
+      return Math.max(...data.map(Math.abs));
+    };
+  });
   await page.goto('/kontakt/');
   test.skip(!(await page.evaluate(() => !!window.AudioContext)), 'no Web Audio in this engine');
   const sound = await hold(page, /\/assets\/sound-[^/]*\.js$/);
@@ -225,17 +257,36 @@ test('X8 a second click while the sound loads cancels it', async ({ page }) => {
   await expect.poll(sound.asked).toBe(true);
   await button.click();
   sound.release();
-  await page.waitForTimeout(1500);
+  const level = () => page.evaluate(() => window.__level());
+  let loudest = 0;
+  for (let i = 0; i < 10; i++) {
+    await page.waitForTimeout(200);
+    loudest = Math.max(loudest, await level());
+  }
+  expect.soft(loudest, 'nothing is heard after the second click').toBe(0);
   await expect(button).toHaveAccessibleName('Lülita heli sisse');
+  await expect.poll(() => page.evaluate(() => window.__context?.state ?? 'none')).not.toBe('running');
+  // control: a third click is heard, so the check above can fail
+  await button.click();
+  await expect.poll(level, { timeout: 10_000 }).toBeGreaterThan(0.001);
 });
 
-test('X9 the carousel announces only the picture it goes to', async ({ page }) => {
+test('the carousel announces only the picture it goes to', async ({ page }) => {
   await page.goto(DETAIL_PATHS[0]);
   await page.locator('[data-carousel-thumb="2"]').scrollIntoViewIfNeeded();
   await page.evaluate(() => {
     const count = document.querySelector('[data-carousel-count]');
+    const track = document.querySelector('[data-carousel-track]');
     window.__said = [];
-    new MutationObserver(() => window.__said.push(count.textContent)).observe(count, {
+    window.__moved = 0; // time of the last movement of the picture row
+    track.addEventListener('scroll', () => (window.__moved = performance.now()), { passive: true });
+    new MutationObserver(() =>
+      window.__said.push({
+        text: count.textContent,
+        at: performance.now(),
+        position: Math.round((track.scrollLeft / track.clientWidth) * 100) / 100,
+      }),
+    ).observe(count, {
       childList: true,
       characterData: true,
       subtree: true,
@@ -243,10 +294,13 @@ test('X9 the carousel announces only the picture it goes to', async ({ page }) =
   });
   await page.locator('[data-carousel-thumb="2"]').click();
   await page.waitForTimeout(1500);
-  expect(await page.evaluate(() => window.__said)).toEqual(['Pilt 3 / 3']);
+  const { said, moved } = await page.evaluate(() => ({ said: window.__said, moved: window.__moved }));
+  expect(said.map((s) => s.text)).toEqual(['Pilt 3 / 3']);
+  expect(said[0].position, 'announced when the row has arrived').toBeGreaterThanOrEqual(1.99);
+  expect(moved, 'no movement after the announcement').toBeLessThanOrEqual(said[0].at + 20);
 });
 
-test('X11 one press on "Anneta" sends the form right after typing an own amount', async ({ page }) => {
+test('one press on "Anneta" sends the form right after typing an own amount', async ({ page }) => {
   await page.goto('/registreerimine/');
   const form = page.locator('#annetusvorm');
   await page.locator('label:has(input[value="uhekordne"])').click();

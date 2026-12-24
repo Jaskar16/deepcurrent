@@ -1,4 +1,4 @@
-// Q16: frame times of a full scroll of Home at 390 (DPR 3, touch) and 1440, processor slowed 4x (Chromium).
+// Frame times of a full scroll of Home at 390 (DPR 3, touch) and 1440, processor slowed 4x (Chromium).
 import { chromium } from '@playwright/test';
 import { BASE_URL, OWN_SERVER } from '../lib/env.mjs';
 import { serve } from '../lib/server.mjs';

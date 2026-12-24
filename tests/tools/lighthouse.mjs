@@ -1,4 +1,4 @@
-// Q15: Lighthouse for every page type, mobile and desktop, median of 3 (Home mobile: median of 5).
+// Lighthouse for every page type, mobile and desktop, median of 3 (Home mobile: median of 5).
 // node tools/lighthouse.mjs            -> results/lighthouse/
 // node tools/lighthouse.mjs --final    -> also writes the median run per page to ../lighthouse/final/
 import { execSync } from 'node:child_process';

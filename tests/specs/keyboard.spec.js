@@ -1,4 +1,4 @@
-// Q9 one journey with the keyboard only: Home, list, filter, detail, registration, submit.
+// One journey with the keyboard only: Home, list, filter, detail, registration, submit.
 import { test, expect } from '@playwright/test';
 import { watch } from '../lib/site.mjs';
 
@@ -31,7 +31,7 @@ async function tabTo(page, selector, seen, max = 60) {
   throw new Error(`Tab never reached ${selector}`);
 }
 
-test('Q9 keyboard only from Home to a sent registration', async ({ page, browserName }) => {
+test('keyboard only from Home to a sent registration', async ({ page, browserName }) => {
   test.skip(browserName === 'webkit', "Playwright's WebKit does not Tab to links");
   test.setTimeout(150_000);
   const seen = [];

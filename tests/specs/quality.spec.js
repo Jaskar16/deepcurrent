@@ -1,4 +1,4 @@
-// Q13 axe: no serious or critical problem on any page, with the menu open and with form errors.
+// Axe: no serious or critical problem on any page, with the menu open and with form errors.
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { PAGES } from '../lib/site.mjs';
@@ -17,7 +17,7 @@ async function serious(page) {
 }
 
 for (const url of PAGES) {
-  test(`Q13 axe: ${url}`, async ({ page }) => {
+  test(`axe: ${url}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(url);
     await page.evaluate(() => document.fonts.ready);
@@ -25,7 +25,7 @@ for (const url of PAGES) {
   });
 }
 
-test('Q13 axe: form errors shown and menu open', async ({ page }) => {
+test('axe: form errors shown and menu open', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const url of ['/kontakt/', '/registreerimine/']) {
     await page.goto(url);

@@ -1,4 +1,4 @@
-// Q17: menu, hover, focus and form states compared between an older build (BASE_DIR, a module 3 folder
+// Menu, hover, focus and form states compared between an older build (BASE_DIR, a module 3 folder
 // with dist/) and the build under test. Pictures that differ are saved in results/states/.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -103,29 +103,32 @@ function states(width) {
   ];
 }
 
+// the pictures of both engines are compared in Chromium: Playwright's WebKit has no OffscreenCanvas
+const comparer = await chromium.launch();
+const diffPage = await comparer.newPage();
+const differing = (a, b) =>
+  diffPage.evaluate(
+    async ([x, y]) => {
+      const load = async (s) => createImageBitmap(await (await fetch(`data:image/png;base64,${s}`)).blob());
+      const [i, j] = await Promise.all([load(x), load(y)]);
+      const data = (img) => {
+        const c = new OffscreenCanvas(img.width, img.height).getContext('2d');
+        c.drawImage(img, 0, 0);
+        return c.getImageData(0, 0, img.width, img.height).data;
+      };
+      const p = data(i);
+      const q = data(j);
+      let n = 0;
+      for (let k = 0; k < p.length; k += 4)
+        if (Math.abs(p[k] - q[k]) + Math.abs(p[k + 1] - q[k + 1]) + Math.abs(p[k + 2] - q[k + 2]) > 24) n++;
+      return n;
+    },
+    [a.toString('base64'), b.toString('base64')],
+  );
+
 const report = [];
 for (const type of [chromium, webkit]) {
   const browser = await type.launch();
-  const diffPage = await browser.newPage();
-  const differing = (a, b) =>
-    diffPage.evaluate(
-      async ([x, y]) => {
-        const load = async (s) => createImageBitmap(await (await fetch(`data:image/png;base64,${s}`)).blob());
-        const [i, j] = await Promise.all([load(x), load(y)]);
-        const data = (img) => {
-          const c = new OffscreenCanvas(img.width, img.height).getContext('2d');
-          c.drawImage(img, 0, 0);
-          return c.getImageData(0, 0, img.width, img.height).data;
-        };
-        const p = data(i);
-        const q = data(j);
-        let n = 0;
-        for (let k = 0; k < p.length; k += 4)
-          if (Math.abs(p[k] - q[k]) + Math.abs(p[k + 1] - q[k + 1]) + Math.abs(p[k + 2] - q[k + 2]) > 24) n++;
-        return n;
-      },
-      [a.toString('base64'), b.toString('base64')],
-    );
   for (const width of [390, 1440]) {
     const options =
       width === 390
@@ -164,6 +167,7 @@ for (const type of [chromium, webkit]) {
   }
   await browser.close();
 }
+await comparer.close();
 servers.forEach((s) => s.close());
 writeFileSync(path.join(out, 'states.json'), JSON.stringify(report, null, 1));
 const count = (r) => report.filter((x) => x.result === r).length;

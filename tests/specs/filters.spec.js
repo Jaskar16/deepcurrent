@@ -1,4 +1,4 @@
-// Q6 list: every filter and sort, combined, empty state, reset, URL state, Back, fast changes.
+// List: every filter and sort, combined, empty state, reset, URL state, Back, fast changes.
 import { test, expect } from '@playwright/test';
 import { expeditions, watch } from '../lib/site.mjs';
 
@@ -48,7 +48,7 @@ async function matches(page, state) {
   await expect(page.locator('[data-empty]'))[want.length ? 'toBeHidden' : 'toBeVisible']();
 }
 
-test('Q6 every combination of filters and sorts shows the right rows', async ({ page }) => {
+test('every combination of filters and sorts shows the right rows', async ({ page }) => {
   await page.goto('/ekspeditsioonid/');
   const all = await page.evaluate(() => {
     const form = document.querySelector('[data-filters]');
@@ -88,7 +88,7 @@ test('Q6 every combination of filters and sorts shows the right rows', async ({ 
   expect(wrong.slice(0, 3)).toEqual([]);
 });
 
-test('Q6 by hand: filter, sort, URL, reload, Back, empty state, reset', async ({ page }) => {
+test('by hand: filter, sort, URL, reload, Back, empty state, reset', async ({ page }) => {
   const problems = watch(page);
   await page.goto('/ekspeditsioonid/');
   const atlantic = slug('Atlandi ookean');
@@ -119,7 +119,7 @@ test('Q6 by hand: filter, sort, URL, reload, Back, empty state, reset', async ({
   expect(problems).toEqual([]);
 });
 
-test('Q6 ten fast changes leave no row stuck or overlapping', async ({ page }) => {
+test('ten fast changes leave no row stuck or overlapping', async ({ page }) => {
   await page.goto('/ekspeditsioonid/');
   await page.locator('.exp-row').first().scrollIntoViewIfNeeded();
   await page.evaluate(async () => {

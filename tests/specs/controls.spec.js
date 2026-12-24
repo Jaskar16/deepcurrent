@@ -1,10 +1,10 @@
-// Q5 every control does what it says: menu, pause switch, sound switch, slider, carousel.
+// Every control does what it says: menu, pause switch, sound switch, slider, carousel.
 import { test, expect } from '@playwright/test';
 import { DETAIL_PATHS, watch, frames } from '../lib/site.mjs';
 
 const narrow = (page) => page.viewportSize().width < 1024;
 
-test('Q5 menu: open, close, Escape, focus', async ({ page }) => {
+test('menu: open, close, Escape, focus', async ({ page }) => {
   test.skip(!narrow(page), 'the menu button exists below 1024 px');
   const problems = watch(page);
   await page.goto('/kontakt/');
@@ -30,7 +30,7 @@ test('Q5 menu: open, close, Escape, focus', async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
-test('Q5 menu: the focused element is never hidden behind the open menu', async ({ page, browserName }) => {
+test('menu: the focused element is never hidden behind the open menu', async ({ page, browserName }) => {
   test.skip(!narrow(page), 'the menu button exists below 1024 px');
   test.skip(browserName === 'webkit', "Playwright's WebKit does not Tab to links");
   await page.goto('/');
@@ -55,7 +55,7 @@ test('Q5 menu: the focused element is never hidden behind the open menu', async 
   expect(hidden).toEqual([]);
 });
 
-test('Q5 pause switch stops and restarts the movement', async ({ page }) => {
+test('pause switch stops and restarts the movement', async ({ page }) => {
   await page.goto('/');
   const button = page.locator('.hero__motion');
   await expect(button).toBeVisible({ timeout: 15_000 });
@@ -73,7 +73,7 @@ test('Q5 pause switch stops and restarts the movement', async ({ page }) => {
   await expect.poll(count).toBeGreaterThan(still + 3);
 });
 
-test('Q5 sound: off at load, no AudioContext before a click, on and off', async ({ page }) => {
+test('sound: off at load, no AudioContext before a click, on and off', async ({ page }) => {
   await page.addInitScript(() => {
     window.__ctx = [];
     if (!window.AudioContext) return;
@@ -111,7 +111,7 @@ test('Q5 sound: off at load, no AudioContext before a click, on and off', async 
 const current = (page) =>
   page.evaluate(() => [...document.querySelectorAll('[data-slider-dot]')].findIndex((d) => d.ariaCurrent === 'true'));
 
-test('Q5 slider: buttons, dots, arrow keys, swipe', async ({ page }) => {
+test('slider: buttons, dots, arrow keys, swipe', async ({ page }) => {
   await page.goto('/');
   const track = page.locator('[data-slider-track]');
   await track.scrollIntoViewIfNeeded();
@@ -141,7 +141,7 @@ test('Q5 slider: buttons, dots, arrow keys, swipe', async ({ page }) => {
   await expect(prev).toBeEnabled();
 });
 
-test('Q5 carousel: buttons, thumbnails, keys, swipe', async ({ page }) => {
+test('carousel: buttons, thumbnails, keys, swipe', async ({ page }) => {
   const problems = watch(page);
   await page.goto(DETAIL_PATHS[0]);
   const count = page.locator('[data-carousel-count]');
@@ -182,5 +182,53 @@ test('Q5 carousel: buttons, thumbnails, keys, swipe', async ({ page }) => {
   await track.evaluate((t) => t.scrollTo({ left: 0, behavior: 'smooth' }));
   await frames(page);
   await settled(1);
+  expect(problems).toEqual([]);
+});
+
+// A real finger movement, sent through Chromium's input pipeline (Playwright has no swipe for other engines).
+async function swipe(page, cdp, locator, direction) {
+  await locator.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.waitForTimeout(500);
+  const box = await locator.boundingBox();
+  const y = Math.round(box.y + box.height / 2);
+  const [from, to] = direction === 'left' ? [0.85, 0.15] : [0.15, 0.85];
+  const point = (f) => [{ x: Math.round(box.x + box.width * f), y }];
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point(from) });
+  for (let i = 1; i <= 10; i++) {
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: point(from + ((to - from) * i) / 10),
+    });
+    await page.waitForTimeout(16);
+  }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.waitForTimeout(1200);
+}
+
+test('a finger swipe moves the slider on Home and the pictures on every detail page', async ({ page, browserName }) => {
+  test.skip(
+    browserName !== 'chromium' || !test.info().project.use.hasTouch,
+    'real touch input can be sent in Chromium touch sizes only',
+  );
+  const problems = watch(page);
+  const cdp = await page.context().newCDPSession(page);
+  await page.goto('/');
+  const slider = page.locator('[data-slider-track]');
+  const left = () => slider.evaluate((t) => Math.round(t.scrollLeft));
+  await swipe(page, cdp, slider, 'left');
+  const moved = await left();
+  expect(moved, 'slider after a swipe to the left').toBeGreaterThan(50);
+  await expect.poll(() => current(page)).toBeGreaterThan(0);
+  await swipe(page, cdp, slider, 'right');
+  expect(await left(), 'slider after a swipe back').toBeLessThan(moved);
+  for (const url of DETAIL_PATHS) {
+    await page.goto(url);
+    const track = page.locator('[data-carousel-track]');
+    const count = page.locator('[data-carousel-count]');
+    await swipe(page, cdp, track, 'left');
+    await expect(count, url).toHaveText('Pilt 2 / 3');
+    await swipe(page, cdp, track, 'right');
+    await expect(count, url).toHaveText('Pilt 1 / 3');
+  }
   expect(problems).toEqual([]);
 });

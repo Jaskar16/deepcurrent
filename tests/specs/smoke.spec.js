@@ -1,9 +1,9 @@
-// Q1 every page loads cleanly, Q2 no layout shift.
+// Every page loads cleanly, no layout shift.
 import { test, expect } from '@playwright/test';
 import { PAGES, MISSING, watch, slowScroll, scrollWidths } from '../lib/site.mjs';
 
 for (const url of PAGES) {
-  test(`Q1 loads cleanly: ${url}`, async ({ page }) => {
+  test(`loads cleanly: ${url}`, async ({ page }) => {
     const missing = url === MISSING;
     const problems = watch(page, { allow404: missing });
     const response = await page.goto(url);
@@ -36,7 +36,7 @@ for (const url of PAGES) {
     expect(problems).toEqual([]);
   });
 
-  test(`Q2 no layout shift: ${url}`, async ({ page, browserName }) => {
+  test(`no layout shift: ${url}`, async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'the layout-shift API exists in Chromium only');
     await page.addInitScript(() => {
       window.__cls = 0;

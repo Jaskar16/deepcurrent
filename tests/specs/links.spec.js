@@ -1,8 +1,8 @@
-// Q4 every internal link and anchor resolves, every external link is well formed.
+// Every internal link and anchor resolves, every external link is well formed.
 import { test, expect } from '@playwright/test';
 import { PAGES, MISSING } from '../lib/site.mjs';
 
-test('Q4 all links on all pages', async ({ page, request }) => {
+test('all links on all pages', async ({ page, request }) => {
   const links = new Map();
   const ids = new Map();
   for (const url of PAGES) {

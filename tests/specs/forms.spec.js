@@ -1,5 +1,10 @@
-// Q7 contact, registration and donation: empty, each invalid field, valid, full expedition, total price.
+// Contact, registration and donation: empty, each invalid field, valid, full expedition, total price.
 import { test, expect } from '@playwright/test';
+import { execFileSync } from 'node:child_process';
+import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { SITE_DIR, TARGET } from '../lib/env.mjs';
+import { serve } from '../lib/server.mjs';
 import { expeditions, watch } from '../lib/site.mjs';
 
 const nbsp = (t) => t.replace(/\u00a0/g, ' ');
@@ -40,7 +45,7 @@ function posts(page) {
   return list;
 }
 
-test('Q7 contact: empty, each invalid field, valid', async ({ page }) => {
+test('contact: empty, each invalid field, valid', async ({ page }) => {
   const problems = watch(page);
   const sent = posts(page);
   await page.goto('/kontakt/');
@@ -75,7 +80,7 @@ test('Q7 contact: empty, each invalid field, valid', async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
-test('Q7 contact: preselected topic and expedition from the address', async ({ page }) => {
+test('contact: preselected topic and expedition from the address', async ({ page }) => {
   await page.goto(`/kontakt/?teema=ekspeditsioon&ekspeditsioon=${expeditions[1].slug}`);
   await expect(page.locator('[name="teema"][value="ekspeditsioon"]')).toBeChecked();
   await expect(page.locator('#k-ekspeditsioon')).toBeVisible();
@@ -84,7 +89,7 @@ test('Q7 contact: preselected topic and expedition from the address', async ({ p
   await expect(page.locator('#k-ekspeditsioon')).toBeHidden();
 });
 
-test('Q7 registration: empty, invalid fields, total price, valid', async ({ page }) => {
+test('registration: empty, invalid fields, total price, valid', async ({ page }) => {
   const problems = watch(page);
   const sent = posts(page);
   const e = expeditions.find((x) => x.kohti_vabu === 2) || expeditions[0];
@@ -125,24 +130,56 @@ test('Q7 registration: empty, invalid fields, total price, valid', async ({ page
   expect(problems).toEqual([]);
 });
 
-test('Q7 registration: a full expedition cannot be booked', async ({ page }) => {
-  const e = expeditions[0];
-  // no expedition is full in the data, so this page is served with one of them full
-  await page.route(/\/registreerimine\/(\?.*)?$/, async (route) => {
-    const response = await route.fetch();
-    const body = (await response.text()).replace(
-      new RegExp(`(<option value="${e.slug}"[^>]*data-seats=")\\d+"`),
-      '$10" disabled',
-    );
-    await route.fulfill({ response, body });
+test.describe('a full expedition', () => {
+  // no expedition is full in the data: a copy of the site with one of them full is built and served
+  let server;
+  let origin;
+  const full = expeditions[0];
+
+  // eslint-disable-next-line no-empty-pattern
+  test.beforeAll(async ({}, info) => {
+    test.skip(TARGET !== 'm3', 'module 3 only: module 4 takes the places from its database');
+    test.setTimeout(180_000);
+    const copy = path.join(SITE_DIR, 'tests', 'results', `full-site-${info.workerIndex}`);
+    rmSync(copy, { recursive: true, force: true });
+    for (const name of ['src', 'public', 'ekspeditsioonid/index.html', 'kontakt', 'registreerimine'])
+      cpSync(path.join(SITE_DIR, name), path.join(copy, name), { recursive: true });
+    for (const name of ['index.html', '404.html', 'vite.config.js', 'package.json'])
+      cpSync(path.join(SITE_DIR, name), path.join(copy, name));
+    const data = path.join(copy, 'src/data/expeditions.json');
+    const list = JSON.parse(readFileSync(data, 'utf8'));
+    list.find((e) => e.slug === full.slug).kohti_vabu = 0;
+    writeFileSync(data, JSON.stringify(list, null, 2));
+    execFileSync(process.execPath, [path.join(SITE_DIR, 'node_modules/vite/bin/vite.js'), 'build'], { cwd: copy });
+    server = await serve(path.join(copy, 'dist'), 0);
+    origin = `http://127.0.0.1:${server.address().port}`;
   });
-  await page.goto(`/registreerimine/?ekspeditsioon=${e.slug}`);
-  await expect(page.locator(`#r-ekspeditsioon option[value="${e.slug}"]`)).toBeDisabled();
-  await expect(page.locator('#r-ekspeditsioon')).toHaveValue('');
-  await expect(page.locator('#r-ekspeditsioon-viga')).toContainText('enam vabu kohti pole');
+  test.afterAll(() => server?.close());
+
+  test('a full expedition is marked and cannot be booked', async ({ page }) => {
+    await page.goto(`${origin}/ekspeditsioonid/${full.slug}/`);
+    await expect(page.getByText('Kohad on täis').first()).toBeVisible();
+    await page.goto(`${origin}/ekspeditsioonid/`);
+    await expect(page.locator('.exp-row').filter({ hasText: full.nimi })).toContainText('Kohad on täis');
+    await page.goto(`${origin}/registreerimine/?ekspeditsioon=${full.slug}`);
+    const option = page.locator(`#r-ekspeditsioon option[value="${full.slug}"]`);
+    await expect(option).toBeDisabled();
+    await expect(option).toContainText('kohad on täis');
+    await expect(page.locator('#r-ekspeditsioon')).toHaveValue('');
+    await expect(page.locator('#r-ekspeditsioon-viga')).toContainText('enam vabu kohti pole');
+    // nothing can be sent for it: the form asks for another expedition
+    const form = page.locator('#registreerimisvorm');
+    await form.locator('#r-nimi').fill('Mari Maasikas');
+    await form.locator('#r-email').fill('mari@example.com');
+    await choose(page, 'kogemus', 'algaja');
+    await form.locator('#r-vanus').check();
+    await form.locator('#r-nousolek').check();
+    await submit(form);
+    await errorsShown(page, form, ['ekspeditsioon']);
+  });
 });
 
-test('Q7 donation: empty, invalid amounts, valid one-off and monthly', async ({ page }) => {
+test('donation: empty, invalid amounts, valid one-off and monthly', async ({ page }) => {
   const problems = watch(page);
   const sent = posts(page);
   await page.goto('/registreerimine/');

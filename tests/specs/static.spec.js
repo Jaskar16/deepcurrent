@@ -1,4 +1,4 @@
-// Q14 the built pages are valid HTML and have no broken links or anchors.
+// The built pages are valid HTML and have no broken links or anchors.
 import { test, expect } from '@playwright/test';
 import { spawnSync } from 'node:child_process';
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -12,7 +12,7 @@ const run = (script, args) =>
 
 test.skip(TARGET !== 'm3', 'built files exist for module 3 only');
 
-test('Q14 html-validate', () => {
+test('html-validate', () => {
   mkdirSync(path.join(root, 'results'), { recursive: true });
   const config = path.join(root, 'results', 'htmlvalidate.json');
   writeFileSync(config, JSON.stringify({ root: true, extends: ['html-validate:standard'] }));
@@ -20,7 +20,7 @@ test('Q14 html-validate', () => {
   expect(r.status, r.stdout + r.stderr).toBe(0);
 });
 
-test('Q14 linkinator', () => {
+test('linkinator', () => {
   const r = run('linkinator/build/src/cli.js', [
     '.',
     '--port',

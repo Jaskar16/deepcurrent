@@ -1,8 +1,8 @@
-// Q10 dark colour scheme, Q11 reduced motion, Q12 every effect ends in the right state.
+// Dark colour scheme, reduced motion, every effect ends in the right state.
 import { test, expect } from '@playwright/test';
 import { PAGES, MISSING, DETAIL_PATHS, expeditions, watch, slowScroll, frames } from '../lib/site.mjs';
 
-test('Q10 a dark colour scheme changes nothing', async ({ page }) => {
+test('a dark colour scheme changes nothing', async ({ page }) => {
   test.setTimeout(180_000);
   const changed = [];
   for (const url of PAGES) {
@@ -22,7 +22,7 @@ test('Q10 a dark colour scheme changes nothing', async ({ page }) => {
   expect(changed).toEqual([]);
 });
 
-test('Q11 reduced motion: no canvas, no movement, end states shown', async ({ page }) => {
+test('reduced motion: no canvas, no movement, end states shown', async ({ page }) => {
   test.setTimeout(150_000);
   const requested = [];
   page.on('request', (r) => requested.push(r.url()));
@@ -52,7 +52,59 @@ test('Q11 reduced motion: no canvas, no movement, end states shown', async ({ pa
   expect(hero.height).toBeLessThan(page.viewportSize().height * 1.25);
 });
 
-test('Q12 depth pins and numbers end at the true depth, also after reload and Back', async ({ page }) => {
+test('reduced motion on the form pages: no price roll, no ring', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const still = () =>
+    page.evaluate(() => ({
+      canvas: document.querySelectorAll('canvas').length,
+      rolling: document.querySelectorAll('.roll, .is-rolling').length,
+      running: document
+        .getAnimations()
+        .filter((a) => a.playState === 'running' && a.effect.getComputedTiming().duration > 20)
+        .map((a) => a.animationName || a.transitionProperty || 'script'),
+    }));
+  // remembers every ring or rolling copy that is ever added, however short
+  const record = () =>
+    page.evaluate(() => {
+      window.__added = [];
+      new MutationObserver((list) => {
+        for (const m of list)
+          for (const n of m.addedNodes)
+            if (/ring|roll/.test(n.getAttribute?.('class') || '')) window.__added.push(n.getAttribute('class'));
+      }).observe(document.body, { childList: true, subtree: true });
+    });
+  const nothing = { canvas: 0, rolling: 0, running: [] };
+  await page.goto(`/registreerimine/?ekspeditsioon=${expeditions[0].slug}`);
+  await record();
+  await page.locator('#r-osalejad').fill('3');
+  expect(await still(), 'after the price changed').toEqual(nothing);
+  await expect(page.locator('[data-sum-total]')).toHaveCSS('opacity', '1');
+  await page.locator('#r-nimi').fill('Mari Maasikas');
+  await page.locator('#r-email').fill('mari@example.com');
+  await page.locator('label:has([value="algaja"])').click();
+  await page.locator('#r-vanus').check();
+  await page.locator('#r-nousolek').check();
+  await page.locator('#registreerimisvorm [type="submit"]').click();
+  await expect(page.locator('#ekspeditsioon [data-form-success]')).toBeVisible();
+  await page.waitForTimeout(500);
+  expect(await still(), 'after the registration was sent').toEqual(nothing);
+  expect(await page.evaluate(() => window.__added)).toEqual([]);
+
+  await page.goto('/kontakt/');
+  await record();
+  await page.locator('#k-nimi').fill('Mari Maasikas');
+  await page.locator('#k-email').fill('mari@example.com');
+  await page.locator('label:has(input[value="uldine"])').click();
+  await page.locator('#k-sonum').fill('Tere, soovin lisainfot.');
+  await page.locator('#k-nousolek').check();
+  await page.locator('#kontaktivorm [type="submit"]').click();
+  await expect(page.locator('#kontaktivorm').locator('xpath=..').locator('[data-form-success]')).toBeVisible();
+  await page.waitForTimeout(500);
+  expect(await still(), 'after the message was sent').toEqual(nothing);
+  expect(await page.evaluate(() => window.__added)).toEqual([]);
+});
+
+test('depth pins and numbers end at the true depth, also after reload and Back', async ({ page }) => {
   const problems = watch(page);
   const depth = async () => {
     const nums = page.locator('[data-sink-num]');
@@ -82,7 +134,7 @@ test('Q12 depth pins and numbers end at the true depth, also after reload and Ba
   expect(problems).toEqual([]);
 });
 
-test('Q12 depth gauge follows the scroll and its ring ends', async ({ page }) => {
+test('depth gauge follows the scroll and its ring ends', async ({ page }) => {
   test.skip(page.viewportSize().width < 1200, 'the gauge is shown from 1200 px');
   await page.goto('/');
   await expect(page.locator('.gauge [data-gauge-value]')).toHaveText(/^0/);
@@ -99,7 +151,7 @@ test('Q12 depth gauge follows the scroll and its ring ends', async ({ page }) =>
     .toBe('11000');
 });
 
-test('Q12 photo grows into the detail page and Back returns to a whole list', async ({ page }) => {
+test('photo grows into the detail page and Back returns to a whole list', async ({ page }) => {
   const problems = watch(page);
   await page.goto('/ekspeditsioonid/');
   const e = [...expeditions].sort((a, b) => a.algus.localeCompare(b.algus))[0];
@@ -122,7 +174,7 @@ test('Q12 photo grows into the detail page and Back returns to a whole list', as
   expect(problems).toEqual([]);
 });
 
-test('Q12 mascot sways and stops with the pause button', async ({ page, browserName }) => {
+test('mascot sways and stops with the pause button', async ({ page, browserName }) => {
   await page.goto('/');
   await expect(page.locator('.hero__motion')).toBeVisible({ timeout: 15_000 });
   const mascot = page.locator('.mascot--hello .mascot__img');
@@ -141,7 +193,7 @@ test('Q12 mascot sways and stops with the pause button', async ({ page, browserN
   test.info().annotations.push({ type: 'slide-animation', description: `${browserName}: ${animated}` });
 });
 
-test('Q12 the price roll ends on the true value and the form ring leaves', async ({ page }) => {
+test('the price roll ends on the true value and the form ring leaves', async ({ page }) => {
   await page.goto(`/registreerimine/?ekspeditsioon=${expeditions[0].slug}`);
   await page.locator('#r-osalejad').fill('3');
   await page.locator('#r-osalejad').fill('2');
@@ -169,7 +221,7 @@ test('Q12 the price roll ends on the true value and the form ring leaves', async
   await expect.poll(() => page.evaluate(() => window.__rings[0].isConnected)).toBe(false);
 });
 
-test('Q12 reload and Back in the middle of Home give a finished page', async ({ page }) => {
+test('reload and Back in the middle of Home give a finished page', async ({ page }) => {
   const problems = watch(page);
   await page.goto('/');
   await page.waitForTimeout(800);

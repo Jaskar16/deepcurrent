@@ -1,8 +1,8 @@
-// Q3 first screen on phones with Safari's toolbars showing; the header never covers text on Home.
+// First screen on phones with Safari's toolbars showing; the header never covers text on Home.
 import { test, expect } from '@playwright/test';
 import { frames } from '../lib/site.mjs';
 
-test('Q3 headline, both buttons and the pause button are in the first screen', async ({ page }) => {
+test('headline, both buttons and the pause button are in the first screen', async ({ page }) => {
   await page.goto('/');
   const height = page.viewportSize().height;
   const parts = {
@@ -35,7 +35,7 @@ test('Q3 headline, both buttons and the pause button are in the first screen', a
   expect(covered, 'covered by another element').toEqual([]);
 });
 
-test('Q3 the header never covers text while scrolling Home', async ({ page }) => {
+test('the header never covers text while scrolling Home', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.hero__motion')).toBeVisible({ timeout: 15_000 });
   const height = page.viewportSize().height;
