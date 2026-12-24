@@ -120,7 +120,7 @@ const differing = (a, b) =>
       const q = data(j);
       let n = 0;
       for (let k = 0; k < p.length; k += 4)
-        if (Math.abs(p[k] - q[k]) + Math.abs(p[k + 1] - q[k + 1]) + Math.abs(p[k + 2] - q[k + 2]) > 24) n++;
+        if (Math.abs(p[k] - q[k]) + Math.abs(p[k + 1] - q[k + 1]) + Math.abs(p[k + 2] - q[k + 2]) > 6) n++; // up to 6 of 765: edge smoothing noise
       return n;
     },
     [a.toString('base64'), b.toString('base64')],
