@@ -56,6 +56,8 @@ const address = () => {
   return `10.${(visitor >> 16) & 255}.${(visitor >> 8) & 255}.${visitor & 255}`;
 };
 
+const { email: ADMIN_EMAIL, password: ADMIN_PASSWORD } = ADMIN;
+
 export async function startM4({ port = 0, env: extra = {}, compress = true } = {}) {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'm4-test-'));
   const appPort = await freePort();
@@ -65,8 +67,8 @@ export async function startM4({ port = 0, env: extra = {}, compress = true } = {
     PORT: String(appPort),
     TRUST_PROXY: '1',
     SESSION_SECRET: randomBytes(32).toString('hex'),
-    ADMIN_EMAIL: ADMIN.email,
-    ADMIN_PASSWORD: ADMIN.password,
+    ADMIN_EMAIL,
+    ADMIN_PASSWORD,
     DB_FILE: path.join(dir, 'test.db'),
     UPLOADS_DIR: path.join(dir, 'uploads'),
     OUTBOX_DIR: path.join(dir, 'outbox'),
