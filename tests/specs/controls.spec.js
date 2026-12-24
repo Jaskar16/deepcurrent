@@ -185,7 +185,9 @@ test('carousel: buttons, thumbnails, keys, swipe', async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
-// A real finger movement, sent through Chromium's input pipeline (Playwright has no swipe for other engines).
+// A real finger movement, sent through Chromium's input pipeline (Playwright has no swipe for other engines). The
+// finger rests for a moment before it lifts: a headless browser can leave a flicked row resting between two pictures,
+// also on a bare page without any script.
 async function swipe(page, cdp, locator, direction) {
   await locator.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await page.waitForTimeout(500);
@@ -193,14 +195,13 @@ async function swipe(page, cdp, locator, direction) {
   const y = Math.round(box.y + box.height / 2);
   const [from, to] = direction === 'left' ? [0.85, 0.15] : [0.15, 0.85];
   const point = (f) => [{ x: Math.round(box.x + box.width * f), y }];
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point(from) });
-  for (let i = 1; i <= 10; i++) {
-    await cdp.send('Input.dispatchTouchEvent', {
-      type: 'touchMove',
-      touchPoints: point(from + ((to - from) * i) / 10),
-    });
+  const move = async (f) => {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: point(f) });
     await page.waitForTimeout(16);
-  }
+  };
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point(from) });
+  for (let i = 1; i <= 10; i++) await move(from + ((to - from) * i) / 10);
+  for (let i = 0; i < 8; i++) await move(to);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await page.waitForTimeout(1200);
 }
