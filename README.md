@@ -2,6 +2,8 @@
 
 The website of DeepCurrent, an invented deep-sea research centre: Home, a list of expeditions with filters, six detail pages, a contact page, a page for registration and donations, and a 404 page. The text is in Estonian. It is a practice exam project: the forms check what you type and show the success message, but nothing is sent or saved. That needs JavaScript: without JavaScript the browser sends a valid form to the page's own address, where a plain file server ignores or refuses it. Module 4 is the version that saves.
 
+**Live:** https://jaskar16.github.io/deepcurrent/ · **Code:** https://github.com/Jaskar16/deepcurrent
+
 It is plain HTML, SCSS and JavaScript, built with Vite. There is no framework. The one runtime library is three.js, which draws the moving dots.
 
 ## Start it
@@ -20,6 +22,7 @@ Then open http://localhost:4173/. Opening `dist/index.html` with a double click 
 |---|---|
 | `npm run dev` | Development server; the page reloads when you save a file |
 | `npm run build` | Builds the finished site into `dist/` |
+| `npm run build:pages` | The same build for GitHub Pages, where the site is in the folder `/deepcurrent/` |
 | `npm run preview` | Shows `dist/` at http://localhost:4173/ |
 | `npm run lint` | ESLint for the scripts, Stylelint for the styles |
 | `npm run format` | Prettier: formats scripts, styles and config files |
@@ -44,7 +47,8 @@ Then open http://localhost:4173/. Opening `dist/index.html` with a double click 
 | `public/` | Files copied as they are: pictures, fonts, logo, icons |
 | `tools/` | Helper scripts. `copy-check.mjs` compares the texts of the built site with the approved texts (`wording-list.mjs` reads one of the two files); those text files are not in this folder, so it can't run from here. `hero-still.mjs` renders the still pictures of the dots; it needs Playwright and sharp, which are not installed here |
 | `lighthouse/` | Lighthouse reports |
-| `vite.config.js` | The build: reads the data, prepares dates, prices and filter groups, makes the detail pages |
+| `vite.config.js` | The build: reads the data, prepares dates, prices and filter groups, makes the detail pages, adds the base path |
+| `.github/workflows/pages.yml` | Builds the site and puts it on GitHub Pages when `main` is pushed |
 | `eslint.config.js`, `stylelint.config.js`, `.prettierrc.json` | Rules for the code checks |
 
 ### Scripts in `src/js/`
@@ -83,8 +87,14 @@ Then open http://localhost:4173/. Opening `dist/index.html` with a double click 
 
 For testing, `/?freeze` shows one still frame of the dots, and `/?hero-slow` makes the effect behave as on a slow computer.
 
+## The site on GitHub Pages
+
+There the site is not at the root of the server but in a folder, so every address needs `/deepcurrent/` in front. That is Vite's `base` setting; its default is `/`. Vite adds it to pictures, fonts, styles and scripts, and `basePath()` in `vite.config.js` adds it to page links, form targets, the photo transition's script and the web manifest. `npm run build` leaves it at `/`.
+
+The GitHub repository holds this module's own history, taken out of the exam repository, so its commit numbers differ from the ones in the documents and the Lighthouse summary (`e308df2` is `2d44002` there). The working Lighthouse reports and an internal work log were left out.
+
 ## Licences
 
 - Fonts Sora and Hanken Grotesk: SIL Open Font License 1.1, texts in `public/fonts/`.
 - three.js: MIT. The build and check tools in `package.json` are open source and are not part of the finished site.
-- The photo-like pictures and the mascot were generated with AI; the logo started from an AI-made concept and was redrawn as vector. `AI-USAGE.md` (beside this file in the hand-in zip, one folder up in the repository) says who made what and with which tools.
+- The photo-like pictures and the mascot were generated with AI; the logo started from an AI-made concept and was redrawn as vector. The code and the texts were written by Claude agents; the practice exam allowed AI. `AI-USAGE.md` in the hand-in zip (beside this file) says who made what and with which tools.
