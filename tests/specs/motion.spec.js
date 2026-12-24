@@ -1,6 +1,9 @@
 // Dark colour scheme, reduced motion, every effect ends in the right state.
 import { test, expect } from '@playwright/test';
-import { PAGES, MISSING, DETAIL_PATHS, expeditions, watch, slowScroll, frames } from '../lib/site.mjs';
+import { TARGET } from '../lib/env.mjs';
+import { PAGES, MISSING, DETAIL_PATHS, LIST_ROWS, expeditions, watch, slowScroll, frames } from '../lib/site.mjs';
+
+const M3_FORMS = 'module 3 only: module 4 answers its forms from the server (m4-forms.spec.js)';
 
 test('a dark colour scheme changes nothing', async ({ page }) => {
   test.setTimeout(180_000);
@@ -53,6 +56,7 @@ test('reduced motion: no canvas, no movement, end states shown', async ({ page }
 });
 
 test('reduced motion on the form pages: no price roll, no ring', async ({ page }) => {
+  test.skip(TARGET !== 'm3', M3_FORMS);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const still = () =>
     page.evaluate(() => ({
@@ -180,7 +184,7 @@ test('photo grows into the detail page and Back returns to a whole list', async 
     );
   expect(await named(), 'transition name left on the detail page').toBe(0);
   await page.goBack();
-  await expect(page.locator('.exp-row:visible')).toHaveCount(expeditions.length);
+  await expect(page.locator('.exp-row:visible')).toHaveCount(LIST_ROWS);
   await page.waitForTimeout(900);
   expect(await named(), 'transition name left on the list').toBe(0);
   expect(problems).toEqual([]);
@@ -206,6 +210,7 @@ test('mascot sways and stops with the pause button', async ({ page, browserName 
 });
 
 test('the price roll ends on the true value and the form ring leaves', async ({ page }) => {
+  test.skip(TARGET !== 'm3', M3_FORMS);
   await page.goto(`/registreerimine/?ekspeditsioon=${expeditions[0].slug}`);
   await page.locator('#r-osalejad').fill('3');
   await page.locator('#r-osalejad').fill('2');

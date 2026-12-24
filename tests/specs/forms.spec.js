@@ -7,6 +7,8 @@ import { SITE_DIR, TARGET } from '../lib/env.mjs';
 import { serve } from '../lib/server.mjs';
 import { expeditions, watch } from '../lib/site.mjs';
 
+test.skip(TARGET !== 'm3', 'module 3 only: module 4 forms are answered by its server (m4-forms.spec.js)');
+
 const nbsp = (t) => t.replace(/\u00a0/g, ' ');
 const thousands = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const submit = (form) => form.locator('[type="submit"]').click();
@@ -138,7 +140,7 @@ test.describe('a full expedition', () => {
 
   // eslint-disable-next-line no-empty-pattern
   test.beforeAll(async ({}, info) => {
-    test.skip(TARGET !== 'm3', 'module 3 only: module 4 takes the places from its database');
+    if (TARGET !== 'm3') return;
     test.setTimeout(180_000);
     const copy = path.join(SITE_DIR, 'tests', 'results', `full-site-${info.workerIndex}`);
     rmSync(copy, { recursive: true, force: true });

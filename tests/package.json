@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "playwright test",
+    "test:m4": "node lib/run-m4.mjs",
     "lighthouse": "node tools/lighthouse.mjs",
     "frames": "node tools/frames.mjs",
     "states": "node tools/states.mjs",

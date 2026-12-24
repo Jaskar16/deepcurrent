@@ -1,15 +1,21 @@
 // Every page works with JavaScript off, and when the main script does not load.
 import { test, expect } from '@playwright/test';
-import { PAGES, expeditions } from '../lib/site.mjs';
+import { TARGET } from '../lib/env.mjs';
+import { PAGES, LIST_ROWS } from '../lib/site.mjs';
 
 async function usable(page, url) {
   await expect(page.locator('h1')).toBeVisible();
+  if (url === '/admin/login') {
+    // the admin's login has no site menu: the form itself has to be there
+    await expect(page.locator('form button[type="submit"]')).toBeVisible();
+    return;
+  }
   // the menu links must be reachable: visible at once, or after pressing a visible menu button
   const link = page.locator('#peamenuu a').first();
   const toggle = page.locator('.menu-toggle');
   if (!(await link.isVisible()) && (await toggle.isVisible())) await toggle.click();
   await expect(link, `${url}: menu links`).toBeVisible();
-  if (url === '/ekspeditsioonid/') await expect(page.locator('.exp-row:visible')).toHaveCount(expeditions.length);
+  if (url === '/ekspeditsioonid/') await expect(page.locator('.exp-row:visible')).toHaveCount(LIST_ROWS);
   if (url === '/') {
     await expect(page.locator('.hero__title')).toBeVisible();
     await expect(page.locator('.hero__actions a').first()).toBeVisible();
@@ -156,6 +162,7 @@ for (const mode of ['JavaScript off', 'script blocked']) {
   test.describe(`valid form, ${mode}`, () => {
     if (mode === 'JavaScript off') test.use({ javaScriptEnabled: false });
     test(`a valid form is sent to its own page: ${mode}`, async ({ page, baseURL }) => {
+      test.skip(TARGET !== 'm3', 'module 3 only: module 4 forms are answered by its server (m4-forms.spec.js)');
       if (mode === 'script blocked') await page.route(/\/assets\/main-[^/]*\.js$/, (route) => route.abort());
       for (const [url, id, fill] of FORMS) {
         await page.goto(url);

@@ -13,8 +13,12 @@ export const PAGES = [
   '/kontakt/',
   '/registreerimine/',
   MISSING,
-  ...(TARGET === 'm4' ? ['/login', '/ekspeditsioonid/?leht=2'] : []),
+  // module 4 only: the admin's login, the list's second page and a search result
+  ...(TARGET === 'm4' ? ['/admin/login', '/ekspeditsioonid/?lk=2', '/ekspeditsioonid/?q=s%C3%BCvik'] : []),
 ];
+
+/** Rows on the first page of the list: module 4's server shows four at a time. */
+export const LIST_ROWS = TARGET === 'm4' ? 4 : expeditions.length;
 
 /** Console errors, page errors, failed requests and bad responses of a page. */
 export function watch(page, { allow404 = false } = {}) {

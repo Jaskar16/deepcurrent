@@ -1,6 +1,9 @@
 // List: every filter and sort, combined, empty state, reset, URL state, Back, fast changes.
 import { test, expect } from '@playwright/test';
+import { TARGET } from '../lib/env.mjs';
 import { expeditions, watch } from '../lib/site.mjs';
+
+test.skip(TARGET !== 'm3', 'module 3 only: module 4 filters on the server (m4-list.spec.js)');
 
 const slug = (t) =>
   t
