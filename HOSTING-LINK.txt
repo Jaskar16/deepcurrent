@@ -1,0 +1,4 @@
+DeepCurrent front-end (moodul 3): live site and Git repository
+
+https://jaskar16.github.io/deepcurrent/
+https://github.com/Jaskar16/deepcurrent

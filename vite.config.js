@@ -190,6 +190,42 @@ function stylesheetFirst() {
   };
 }
 
+// The site works from the root of a server ("/") unless the build gets another address: `vite build --base=/deepcurrent/`
+// (npm run build:pages). Vite puts that base before pictures, fonts, styles and scripts. This adds it to what Vite leaves
+// alone: page links, form targets, the two addresses in the photo script (photo-head.hbs) and the icons in the web manifest.
+// With "/" it does nothing.
+function basePath() {
+  let base, outDir;
+  const replaceIn = (text, from, to, where) => {
+    if (!text.includes(from)) throw new Error(`Base path: "${from}" not found in ${where}`);
+    return text.replaceAll(from, () => to);
+  };
+  return {
+    name: 'deepcurrent-base-path',
+    apply: 'build',
+    configResolved(config) {
+      base = config.base;
+      outDir = resolve(config.root, config.build.outDir);
+    },
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, { path }) {
+        if (base === '/') return html;
+        const out = html.replace(/(<a\b[^>]*?\shref="|<form\b[^>]*?\saction=")\/(?!\/)/g, (_, before) => before + base);
+        if (!out.includes('@view-transition')) return out;
+        const inPattern = base.replace(/[/.]/g, '\\$&'); // "/" and "." inside the script's regular expression
+        const linked = replaceIn(out, `a[href="/ekspeditsioonid/' +`, `a[href="${base}ekspeditsioonid/' +`, path);
+        return replaceIn(linked, '/^\\/ekspeditsioonid', `/^${inPattern}ekspeditsioonid`, path);
+      },
+    },
+    closeBundle() {
+      if (base === '/') return;
+      const file = resolve(outDir, 'site.webmanifest');
+      writeFileSync(file, replaceIn(readFileSync(file, 'utf8'), '"src": "/', `"src": "${base}`, file));
+    },
+  };
+}
+
 export default defineConfig({
   appType: 'mpa',
   build: {
@@ -207,6 +243,7 @@ export default defineConfig({
   plugins: [
     approvalWarning(),
     stylesheetFirst(),
+    basePath(),
     handlebars({
       partialDirectory: resolve(root, 'src/partials'),
       context: contextFor,
