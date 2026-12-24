@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { SITE_DIR, TARGET } from '../lib/env.mjs';
-import { PAGES, DETAIL_PATHS } from '../lib/site.mjs';
+import { PAGES, DETAIL_PATHS, expeditions } from '../lib/site.mjs';
 
 /** Holds a lazy script back until release() is called. */
 async function hold(page, pattern) {
@@ -312,4 +312,53 @@ test('one press on "Anneta" sends the form right after typing an own amount', as
   if (test.info().project.use.hasTouch) await button.tap();
   else await button.click();
   await expect(page.locator('#annetus [data-form-success]')).toBeVisible();
+});
+
+test('the location line never breaks inside a number or before "km"', async ({ page, browserName }) => {
+  // the test walks through the widths itself, so once per engine is enough
+  test.skip(page.viewportSize().width !== 375 && browserName !== 'firefox', 'run in the 375 px cell');
+  const far = expeditions.filter((e) => /\d\s*km/.test(e.asukoht));
+  expect(far.length, 'locations with a distance in the data').toBeGreaterThan(0);
+  const urls = ['/ekspeditsioonid/', ...far.map((e) => `/ekspeditsioonid/${e.slug}/`)];
+  const broken = {};
+  for (const url of urls) {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto(url);
+    await page.evaluate(() => document.fonts.ready);
+    for (let width = 375; width <= 768; width++) {
+      await page.setViewportSize({ width, height: 800 });
+      const found = await page.evaluate(() => {
+        const out = { checked: 0, broken: [] };
+        const labels = [...document.querySelectorAll('dt')].filter((dt) => dt.textContent.trim() === 'Asukoht');
+        for (const dd of labels.map((dt) => dt.nextElementSibling)) {
+          // the line may be made of several text nodes: join them and remember where each letter lives
+          const walker = document.createTreeWalker(dd, NodeFilter.SHOW_TEXT);
+          const at = [];
+          let text = '';
+          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            for (let i = 0; i < node.length; i++) at.push([node, i]);
+            text += node.data;
+          }
+          for (const match of text.matchAll(/\d(?:[\d\s]*\d)?\s*km/g)) {
+            const range = document.createRange();
+            range.setStart(...at[match.index]);
+            const [last, i] = at[match.index + match[0].length - 1];
+            range.setEnd(last, i + 1);
+            const lines = new Set([...range.getClientRects()].filter((r) => r.width).map((r) => Math.round(r.top)));
+            if (!lines.size) continue; // hidden
+            out.checked++;
+            if (lines.size > 1) out.broken.push(match[0].replace(/\s/g, ' '));
+          }
+        }
+        return out;
+      });
+      expect(found.checked, `${url} at ${width} px: distances on screen`).toBeGreaterThan(0);
+      for (const text of found.broken) (broken[`${url} "${text}"`] ??= []).push(width);
+    }
+  }
+  // one line per page and distance, with the widths at which it breaks
+  expect(
+    Object.entries(broken).map(([key, w]) => `${key}: ${w.length} widths, ${w[0]}-${w.at(-1)} px`),
+    'broken distances',
+  ).toEqual([]);
 });
