@@ -383,7 +383,9 @@ test('the location line never breaks inside a number or before "km"', async ({ p
   ).toEqual([]);
 });
 
-test('a quick second tap on a control or beside it does not zoom, a pinch still does', async ({ page }) => {
+test('controls and their rows have touch-action: manipulation, everything else keeps every gesture', async ({
+  page,
+}) => {
   // computed styles only: no engine here has iOS's double-tap zoom
   const ROWS = '.slider-controls, .slider-dots, .carousel__bar, .carousel__thumbs';
   const rows = { '/': 2, [DETAIL_PATHS[0]]: 2 };
