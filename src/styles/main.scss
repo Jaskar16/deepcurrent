@@ -3188,6 +3188,7 @@ input[type='number'] {
 
 input[type='checkbox'],
 input[type='radio'] {
+  flex: none; // keeps its size when the text beside it wraps
   width: 1.25rem;
   height: 1.25rem;
   margin: 0.2rem 0 0;
