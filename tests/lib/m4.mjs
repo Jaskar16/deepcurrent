@@ -2,6 +2,7 @@
 // folder, and an HTTPS front before it, as a host would have (the session cookie is Secure).
 // M4_DIR = the module 4 folder (installed with npm ci); ASSETS_SRC = module 2's pictures, if not next to it.
 import { spawn, execFileSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import http from 'node:http';
 import https from 'node:https';
@@ -63,7 +64,7 @@ export async function startM4({ port = 0, env: extra = {}, compress = true } = {
     NODE_ENV: 'production',
     PORT: String(appPort),
     TRUST_PROXY: '1',
-    SESSION_SECRET: `test-${Math.random().toString(36).slice(2)}${'x'.repeat(32)}`,
+    SESSION_SECRET: randomBytes(32).toString('hex'),
     ADMIN_EMAIL: ADMIN.email,
     ADMIN_PASSWORD: ADMIN.password,
     DB_FILE: path.join(dir, 'test.db'),
