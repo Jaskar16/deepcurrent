@@ -337,6 +337,7 @@ test('one press on "Anneta" sends the form right after typing an own amount', as
 test('the location line never breaks inside a number or before "km"', async ({ page, browserName }) => {
   // the test walks through the widths itself, so once per engine is enough
   test.skip(page.viewportSize().width !== 375 && browserName !== 'firefox', 'run in the 375 px cell');
+  test.slow(); // hundreds of window sizes: on a busy computer WebKit needs more than the usual 90 s
   const far = expeditions.filter((e) => /\d\s*km/.test(e.asukoht));
   expect(far.length, 'locations with a distance in the data').toBeGreaterThan(0);
   const urls = ['/ekspeditsioonid/', ...far.map((e) => `/ekspeditsioonid/${e.slug}/`)];
