@@ -167,6 +167,29 @@ function approvalWarning() {
   };
 }
 
+// Vite puts the built stylesheet last in the head. Safari doesn't make a module script wait for a stylesheet, so the slider
+// on Home could measure an unstyled page and start with the wrong buttons. An inline script does wait for the stylesheet
+// above it, and module scripts run only after the whole page is read: the stylesheet goes above the first inline script
+// after theme-color. Module 4 has the same order (scripts/assets.js there).
+function stylesheetFirst() {
+  return {
+    name: 'deepcurrent-stylesheet-first',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, { path }) {
+        const link = html.match(/\n[ \t]*<link rel="stylesheet"[^>]*>/)?.[0];
+        const rest = html.replace(link, '');
+        const from = rest.indexOf('<meta name="theme-color"');
+        const script = from + rest.slice(from).search(/\n[ \t]*<script>/);
+        if (!link || from === -1 || script < from)
+          throw new Error(`No stylesheet or inline script in the head of ${path}`);
+        return rest.slice(0, script) + link + rest.slice(script);
+      },
+    },
+  };
+}
+
 export default defineConfig({
   appType: 'mpa',
   build: {
@@ -183,6 +206,7 @@ export default defineConfig({
   },
   plugins: [
     approvalWarning(),
+    stylesheetFirst(),
     handlebars({
       partialDirectory: resolve(root, 'src/partials'),
       context: contextFor,

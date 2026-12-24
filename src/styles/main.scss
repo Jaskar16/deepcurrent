@@ -154,6 +154,22 @@ a {
   color: inherit;
 }
 
+// Two quick taps on a control are two taps, not iOS's double-tap zoom. The control rows are here for the gaps between
+// their buttons. Scrolling, swiping and pinch zoom stay ("manipulation", never "none").
+a,
+button,
+label,
+input,
+select,
+textarea,
+summary,
+.slider-controls,
+.slider-dots,
+.carousel__bar,
+.carousel__thumbs {
+  touch-action: manipulation;
+}
+
 // The ring lies outside the element, so the surface behind it decides its colour: every dark surface sets --focus to
 // amber, everything else gets navy. Buttons and links never set it themselves.
 :focus-visible {

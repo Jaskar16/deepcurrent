@@ -382,3 +382,51 @@ test('the location line never breaks inside a number or before "km"', async ({ p
     'broken distances',
   ).toEqual([]);
 });
+
+test('a quick second tap on a control or beside it does not zoom, a pinch still does', async ({ page }) => {
+  // computed styles only: no engine here has iOS's double-tap zoom
+  const ROWS = '.slider-controls, .slider-dots, .carousel__bar, .carousel__thumbs';
+  const rows = { '/': 2, [DETAIL_PATHS[0]]: 2 };
+  for (const url of PAGES.filter((p) => !p.startsWith('/admin'))) {
+    await page.goto(url);
+    const found = await page.evaluate((ROWS) => {
+      const of = (s) => [...document.querySelectorAll(s)].map((e) => [e, getComputedStyle(e).touchAction]);
+      const name = ([e, v]) => `${e.tagName}.${e.className} ${v}`;
+      return {
+        controls: of(`a, button, label, input, select, textarea, summary, ${ROWS}`)
+          .filter(([, v]) => v !== 'manipulation')
+          .map(name),
+        rows: document.querySelectorAll(ROWS).length,
+        none: of('*')
+          .filter(([, v]) => !['auto', 'manipulation'].includes(v))
+          .map(name),
+        tracks: of('html, body, [data-slider-track], [data-carousel-track]')
+          .filter(([, v]) => v !== 'auto')
+          .map(name),
+        viewport: document.querySelector('meta[name="viewport"]').content,
+      };
+    }, ROWS);
+    expect(found.controls, `${url}: controls and rows without manipulation`).toEqual([]);
+    expect(found.none, `${url}: pinch zoom or scrolling switched off`).toEqual([]);
+    expect(found.tracks, `${url}: the page and the swiped tracks keep every gesture`).toEqual([]);
+    expect(found.viewport, url).toBe('width=device-width, initial-scale=1');
+    if (rows[url]) expect(found.rows, `${url}: control rows`).toBe(rows[url]);
+  }
+});
+
+test('slider: the right buttons at the start although the stylesheet is late', async ({ page }) => {
+  test.skip(page.viewportSize().width < 1024, 'wrong only on a wide window');
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  let held = 0;
+  await page.route(/\/assets\/main-[^/]*\.css$/, async (route) => {
+    held++;
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    await route.continue();
+  });
+  await page.goto('/');
+  expect(held, 'the stylesheet was held back').toBe(1);
+  expect(await page.locator('[data-slider-track]').evaluate((t) => t.scrollLeft)).toBe(0);
+  await expect(page.locator('[data-slider-prev]'), '"previous" at the first slide').toBeDisabled();
+  await expect(page.locator('[data-slider-next]'), '"next" at the first slide').toBeEnabled();
+  await expect(page.locator('[data-slider-dot="0"]')).toHaveAttribute('aria-current', 'true');
+});
