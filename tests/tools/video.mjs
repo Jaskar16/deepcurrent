@@ -169,7 +169,8 @@ for (const [name, options] of Object.entries(sizes)) {
   const result = await check.evaluate(async () => {
     const v = document.querySelector('video');
     const once = (event) => new Promise((r) => v.addEventListener(event, r, { once: true }));
-    v.src = '/video.webm';
+    // loaded whole first: a file served without byte ranges can't be searched, and every frame would be the first one
+    v.src = URL.createObjectURL(await (await fetch('/video.webm')).blob());
     await once('loadedmetadata');
     if (!Number.isFinite(v.duration)) {
       v.currentTime = 1e7;
@@ -193,6 +194,8 @@ for (const [name, options] of Object.entries(sizes)) {
     return { duration: Math.round(duration), means };
   });
   await check.close();
+  // twelve equal frames mean a frozen picture or a video that can't be searched, a very dark one a black screen
+  if (new Set(result.means).size < 3 || Math.max(...result.means) < 16) process.exitCode = 1;
   console.log(`${file}: ${result.duration} s, ${statSync(file).size} bytes, brightness of 12 frames ${result.means}`);
 }
 await browser.close();
