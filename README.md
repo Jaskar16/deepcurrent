@@ -91,7 +91,7 @@ For testing, `/?freeze` shows one still frame of the dots, and `/?hero-slow` mak
 
 There the site is not at the root of the server but in a folder, so every address needs `/deepcurrent/` in front. That is Vite's `base` setting; its default is `/`. Vite adds it to pictures, fonts, styles and scripts, and `basePath()` in `vite.config.js` adds it to page links, form targets, the photo transition's script and the web manifest. `npm run build` leaves it at `/`.
 
-The GitHub repository holds this module's own history, taken out of the exam repository, so its commit numbers differ from the ones in the documents and the Lighthouse summary (`e308df2` is `2d44002` there). The working Lighthouse reports and an internal work log were left out.
+The GitHub repository holds this module's own history, taken out of the exam repository, so its commit numbers differ from the ones in the documents and the Lighthouse summary (the final site code `df298de` is `692e2b3` there). The working Lighthouse reports and an internal work log were left out.
 
 ## Licences
 
